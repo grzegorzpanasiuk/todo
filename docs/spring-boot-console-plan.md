@@ -51,7 +51,8 @@ Zasady:
 | Dziś | Po fazie 1 | Dlaczego |
 |---|---|---|
 | `Task` w całości | `Task`, bez zmian | Reguły jednego zadania nie zależą od konsoli ani od Springa. |
-| `TaskList` | `TaskRepository` (`@Repository`) | Tylko przechowuje i wyszukuje. „Repository” to konwencja Springa. |
+| `TaskList` | `TaskRepository` (bean tworzony metodą `@Bean` przez `empty()`) | Tylko przechowuje i wyszukuje. „Repository” to konwencja Springa. |
+| — | klasa konfiguracyjna (`@Configuration`, np. `TodoConfiguration`) | Tworzy beany, na których nie można lub nie chcemy stawiać adnotacji: `TaskRepository` (przez `empty()`) i `InputStream` (`System.in`). |
 | `Main.addTask` | `TaskService` | Przypadek użycia „dodaj zadanie”: sprawdź opis, a jeśli jest poprawny, zapisz. |
 | `Main.findDescriptionErrors` | `TaskService` | Część przypadku „dodaj zadanie”. Patrz „Kompromisy”. |
 | logika z `case LIST` | `TaskService.findAllTasks` | Interfejs nie sięga do repozytorium bezpośrednio. |
@@ -66,7 +67,9 @@ Zasady:
 
 ## Faza 1: kroki
 
-Konsola działa przez cały czas. Każdy krok kończy się zielonymi testami, porównaniem wyjścia (gdy krok dotyka `Main`) i commitem.
+Konsola działa przez cały czas. Każdy krok kończy się zielonymi testami, porównaniem wyjścia (gdy krok dotyka kodu konsoli) i commitem.
+
+Kolejność zmieniona po odpowiedziach mentora (patrz „Ustalenia z mentorem”). Nie ma etapu pośredniego z ręcznym `new TaskService(...)`. Spring DI wchodzi jednym commitem dla wszystkich komponentów (krok 4), a dopiero potem wydzielamy `TaskService` (krok 5).
 
 ### Krok 1. Gałąź ✅
 
@@ -80,44 +83,46 @@ Konsola działa przez cały czas. Każdy krok kończy się zielonymi testami, po
   - `spring-boot-maven-plugin` zamiast konfiguracji `maven-jar-plugin`.
 - Wersją JUnit od teraz zarządza Spring Boot. Sprawdzamy, czy wszystkie testy nadal przechodzą.
 - Nowa klasa `TodoApplication` z `@SpringBootApplication`.
-- Do kroku 5 klasą startową jara nadal jest `Main`. W projekcie są dwie metody `main`, więc wskazujemy ją jawnie.
+- Do kroku 4 klasą startową jara nadal jest `Main`. W projekcie są dwie metody `main`, więc wskazujemy ją jawnie.
 - Pierwszy test: kontekst Springa się podnosi.
 - Wyjaśnienia: rodzic Mavena i zarządzanie wersjami, startery, co robi `@SpringBootApplication`, `mvn spring-boot:run`.
 - Commit: `build: add Spring Boot`.
 
 ### Krok 3. `TaskList` → `TaskRepository`
 
-- Zmiana nazwy klasy i testów (`TaskRepositoryTest`) narzędziem IDE.
-- Adnotacja `@Repository`, dzięki której klasa staje się beanem.
-- **Decyzja w tym kroku:** co z prywatnym konstruktorem i fabryką `empty()`? Do wyboru: publiczny konstruktor albo metoda `@Bean` w klasie `@Configuration`, która woła `empty()`.
-- Wyjaśnienia: skanowanie komponentów, zasięg singleton, `@Repository` jako odmiana `@Component`.
-- Commit: `refactor: rename TaskList to TaskRepository` (+ ewentualnie osobny commit z adnotacją).
+- Sama zmiana nazwy klasy i testów (`TaskRepositoryTest`) narzędziem IDE, bez adnotacji Springa. Prywatny konstruktor i fabryka `empty()` zostają.
+- Commit: `refactor: rename TaskList to TaskRepository`.
 
-### Krok 4. `TaskService`, cztery cykle TDD
+### Krok 4. Spring DI dla wszystkich komponentów (jeden commit)
 
-Przy każdym cyklu `Main` od razu zaczyna używać serwisu, tworzonego ręcznie: `new TaskService(repository)`. To jest DI bez Springa. Porównanie wyjścia potwierdza, że zachowanie się nie zmieniło.
+- Klasa konfiguracyjna (`@Configuration`, np. `TodoConfiguration`) z metodami `@Bean`:
+  - `TaskRepository`, tworzony przez `TaskRepository.empty()`. Decyzja: Java config zamiast `@Repository`, bo zostają fabryka i prywatny konstruktor, a `TaskRepository` nie zależy od Springa,
+  - `InputStream` zwracający `System.in`. `System.in` to obiekt z JDK, więc nie da się na nim postawić `@Component` i bean można utworzyć tylko metodą `@Bean`.
+- `Main` zamienia się w `TaskConsole` (`@Component`, `CommandLineRunner`). Do klasy trafia pętla i cały kod konsolowy z `Main`. Spring wstrzykuje przez konstruktor `TaskRepository` i `InputStream`. `Main` znika, a testy `readTrimmedLine` przechodzą do `TaskConsoleTest`.
+- `TodoApplication` staje się klasą startową jara.
+- `application.properties`: wyłączenie banera i logów startowych, żeby nie mieszały się z wyjściem aplikacji.
+- Test integracyjny (`@SpringBootTest`): `CommandLineRunner` uruchamia się przy starcie kontekstu, więc test podaje własny `InputStream` ze scenariuszem zamiast klawiatury (sugestia mentora).
+- **Decyzja w tym kroku:** czy tak samo wstrzyknąć `PrintStream` (wyjście)? Test integracyjny mógłby wtedy automatycznie sprawdzać wyjście, które dziś porównujemy ręcznie. To nie jest odrzucona klasa widoku, bo nie powstaje nowa klasa, a `TaskConsole` dostaje tylko kolejną zależność.
+- **Ćwiczenie (od mentora):** dodać jednocześnie `@Repository` na klasie i metodę `@Bean`, uruchomić i przeczytać błąd. Sprawdzić dla dwóch różnych nazw metody `@Bean`, a potem cofnąć.
+- Porównanie wyjścia: identyczne jak przed migracją.
+- Wyjaśnienia: `@Configuration` i `@Bean`, dwa sposoby tworzenia beanów, cykl życia aplikacji bez serwera (koniec `run` = koniec programu), `CommandLineRunner`, `application.properties`.
+- Commit: `refactor: wire console app with Spring dependency injection`.
+
+### Krok 5. `TaskService`, cztery cykle TDD
+
+Każdy cykl: test serwisu (zwykły JUnit, bez Springa, serwis tworzony przez `new` w teście), kod serwisu, potem `TaskConsole` dostaje `TaskService` od Springa i korzysta z nowej metody zamiast z repozytorium. Porównanie wyjścia potwierdza, że zachowanie się nie zmieniło.
 
 | Cykl | Metoda | Skąd | Commit |
 |---|---|---|---|
-| 4a | dodawanie (zwraca listę błędów) + prywatne `findDescriptionErrors` | `Main.addTask`, `Main.findDescriptionErrors`, testy z `MainTest` | `refactor: move adding tasks to TaskService` |
-| 4b | `findAllTasks` | `case LIST` | `refactor: list tasks via TaskService` |
-| 4c | `deleteTask` (zwraca `boolean`) | `case DELETE` | `refactor: delete tasks via TaskService` |
-| 4d | `markTaskAsDone` | `case MARK` | `refactor: mark tasks as done via TaskService` |
+| 5a | dodawanie (zwraca listę błędów) + prywatne `findDescriptionErrors` | `addTask`, `findDescriptionErrors`, testy z `MainTest` | `refactor: move adding tasks to TaskService` |
+| 5b | `findAllTasks` | `case LIST` | `refactor: list tasks via TaskService` |
+| 5c | `deleteTask` (zwraca `boolean`) | `case DELETE` | `refactor: delete tasks via TaskService` |
+| 5d | `markTaskAsDone` | `case MARK` | `refactor: mark tasks as done via TaskService` |
 
-- Dokładna nazwa metody dodawania do ustalenia w cyklu 4a.
-- **Decyzja w cyklu 4d:** jak zwrócić trzy wyniki (oznaczone / już było zrobione / nie istnieje).
-- Wyjaśnienia: wstrzykiwanie przez konstruktor, `@Service`, dlaczego testy serwisu nie potrzebują Springa.
-
-### Krok 5. `Main` → `TaskConsole`
-
-- `TaskConsole` jako `@Component` z `CommandLineRunner`. Do klasy trafia pętla i cały kod konsolowy z `Main`.
-- `TaskService` wstrzykiwany przez konstruktor. Teraz Spring robi to, co w kroku 4 robiliśmy ręcznie.
-- `TodoApplication` staje się klasą startową jara. `Main` znika, a testy `readTrimmedLine` przechodzą do `TaskConsoleTest`.
-- `application.properties`: wyłączenie banera i logów startowych, żeby nie mieszały się z wyjściem aplikacji.
-- **Decyzja w tym kroku:** `@SpringBootTest` uruchamia też `CommandLineRunner`, więc test kontekstu zacząłby czytać wejście. Do wyboru: włączanie `TaskConsole` właściwością, pusty strumień wejścia w teście albo rezygnacja z testu całego kontekstu.
-- Porównanie wyjścia: identyczne jak przed migracją.
-- Wyjaśnienia: cykl życia aplikacji bez serwera (koniec `run` = koniec programu), `CommandLineRunner`, `application.properties`.
-- Commit: `refactor: run console UI as a Spring CommandLineRunner`.
+- Po cyklu 5d `TaskConsole` nie zależy już od `TaskRepository`, tylko od `TaskService`.
+- Dokładna nazwa metody dodawania do ustalenia w cyklu 5a.
+- **Decyzja w cyklu 5d:** jak zwrócić trzy wyniki (oznaczone / już było zrobione / nie istnieje). Mentor pyta o własny pomysł właściciela.
+- Wyjaśnienia: `@Service`, dlaczego testy serwisu nie potrzebują Springa.
 
 ### Krok 6. Dokumentacja
 
@@ -129,12 +134,22 @@ Przy każdym cyklu `Main` od razu zaczyna używać serwisu, tworzonego ręcznie:
 ```
 com.grzegorzpanasiuk
 ├── TodoApplication     @SpringBootApplication
+├── TodoConfiguration   @Configuration: beany TaskRepository i InputStream
 ├── Task                domena
-├── TaskRepository      @Repository
+├── TaskRepository      magazyn w pamięci (bez adnotacji Springa)
 ├── TaskService         @Service
 ├── TaskConsole         @Component, CommandLineRunner
 └── Command             komendy konsoli
 ```
+
+### Ustalenia z mentorem (2026-11-26, Slack)
+
+Plan zaakceptowany. Odpowiedzi na pytania z PR #8:
+1. **Kolejność:** bez etapu z ręcznym `new TaskService(...)`. Spring DI wchodzi jednym commitem dla wszystkich komponentów, stąd zamiana kroków 4 i 5.
+2. **Bean repozytorium:** dwie poprawne drogi: `@Bean` w Java config (wtedy inicjalizacja pustą listą w metodzie) albo `@Repository` z publicznym konstruktorem. Obie naraz kończą się wyjątkiem („sprawdź sam”). Wybrane: `@Bean`.
+3. **Trzy wyniki `markTaskAsDone`:** mentor czeka na pomysł właściciela (cykl 5d).
+4. **`@SpringBootTest` i `CommandLineRunner`:** w testach czytać z innego źródła niż konsola: wstrzyknięty `InputStream` albo osobna implementacja testowa. Wybrane: wstrzyknięty `InputStream`.
+5. **Komunikaty w serwisie:** kompromis akceptowalny na czas migracji.
 
 ## Faza 2: aplikacja www (zarys)
 
@@ -172,7 +187,7 @@ Gałąź `spring-boot-web` tworzona z końcowego stanu `spring-boot-console`.
 - **Bez osobnej klasy widoku w fazie 1 (decyzja).** `TaskConsole` dalej pisze bezpośrednio do `System.out`. Pomysł mentora z klasą widoku (`ConsoleView`/`PrintViewer` z `PrintStream` przekazywanym z zewnątrz) pomijamy na gałęziach Springa, bo:
   - nic z niej nie przejdzie do fazy 2, w której widokiem jest szablon Thymeleaf z `Model` ze Spring MVC,
   - wspólny interfejs dla konsoli (pętla) i www (żądanie → odpowiedź) byłby wymuszony (YAGNI),
-  - po kroku 4 decyzje są w `TaskService`, testowanym zwykłym JUnitem, a w `TaskConsole` zostaje tylko wczytywanie i wypisywanie, które sprawdza porównanie wyjścia.
+  - po kroku 5 decyzje są w `TaskService`, testowanym zwykłym JUnitem, a w `TaskConsole` zostaje tylko wczytywanie i wypisywanie, które sprawdza porównanie wyjścia (lub test integracyjny z krokiem 4).
 
   Pomysł zostaje do zrealizowania na linii `main`, gdzie konsola jest na stałe.
 - **Spring Shell.** To projekt Springa do interaktywnych aplikacji konsolowych. Nie używamy go, bo `CommandLineRunner` pozostawia pętlę widoczną w naszym kodzie, a celem fazy 1 jest nauka kontenera, nie kolejnej biblioteki.
