@@ -8,11 +8,11 @@ import java.util.Scanner;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class MainTest {
+public class TaskConsoleTest {
 
     @Test
     public void emptyDescriptionHasEmptyAndTooShortErrors() {
-        List<String> errors = Main.findDescriptionErrors("");
+        List<String> errors = TaskConsole.findDescriptionErrors("");
 
         assertEquals(List.of(
                 "Description cannot be empty!",
@@ -22,14 +22,14 @@ public class MainTest {
 
     @Test
     public void validDescriptionHasNoErrors() {
-        List<String> errors = Main.findDescriptionErrors("Learn Java");
+        List<String> errors = TaskConsole.findDescriptionErrors("Learn Java");
 
         assertTrue(errors.isEmpty());
     }
 
     @Test
     public void tooShortDescriptionHasOnlyTooShortError() {
-        List<String> errors = Main.findDescriptionErrors("a".repeat(Task.MIN_DESCRIPTION_LENGTH - 1));
+        List<String> errors = TaskConsole.findDescriptionErrors("a".repeat(Task.MIN_DESCRIPTION_LENGTH - 1));
 
         assertEquals(List.of(
                 "Description cannot be shorter than " + Task.MIN_DESCRIPTION_LENGTH + " characters!"
@@ -38,7 +38,7 @@ public class MainTest {
 
     @Test
     public void tooLongDescriptionHasOnlyTooLongError() {
-        List<String> errors = Main.findDescriptionErrors("a".repeat(Task.MAX_DESCRIPTION_LENGTH + 1));
+        List<String> errors = TaskConsole.findDescriptionErrors("a".repeat(Task.MAX_DESCRIPTION_LENGTH + 1));
 
         assertEquals(List.of(
                 "Description cannot be longer than " + Task.MAX_DESCRIPTION_LENGTH + " characters!"
@@ -50,7 +50,7 @@ public class MainTest {
         TaskRepository taskRepository = TaskRepository.empty();
         String description = "Learn Java";
 
-        List<String> errors = Main.addTask(description, taskRepository);
+        List<String> errors = TaskConsole.addTask(description, taskRepository);
 
         assertTrue(errors.isEmpty());
         assertEquals(1, taskRepository.findAll().size());
@@ -61,7 +61,7 @@ public class MainTest {
     public void emptyDescriptionIsNotAdded() {
         TaskRepository taskRepository = TaskRepository.empty();
 
-        List<String> errors = Main.addTask("", taskRepository);
+        List<String> errors = TaskConsole.addTask("", taskRepository);
 
         assertTrue(taskRepository.findAll().isEmpty());
         assertTrue(errors.contains("Description cannot be empty!"));
@@ -71,7 +71,7 @@ public class MainTest {
     public void readTrimmedLineRemovesSurroundingWhitespace() {
         Scanner scanner = new Scanner("  Learn Java   \n");
 
-        Optional<String> line = Main.readTrimmedLine(scanner);
+        Optional<String> line = TaskConsole.readTrimmedLine(scanner);
 
         assertEquals(Optional.of("Learn Java"), line);
     }
@@ -80,7 +80,7 @@ public class MainTest {
     public void readTrimmedLineReturnsEmptyTextForEmptyLine() {
         Scanner scanner = new Scanner("\n");
 
-        Optional<String> line = Main.readTrimmedLine(scanner);
+        Optional<String> line = TaskConsole.readTrimmedLine(scanner);
 
         assertEquals(Optional.of(""), line);
     }
@@ -89,7 +89,7 @@ public class MainTest {
     public void readTrimmedLineReturnsEmptyWhenInputHasEnded() {
         Scanner scanner = new Scanner("");
 
-        Optional<String> line = Main.readTrimmedLine(scanner);
+        Optional<String> line = TaskConsole.readTrimmedLine(scanner);
 
         assertTrue(line.isEmpty());
     }

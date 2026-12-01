@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
 
-public class Main {
+public class TaskConsole {
 
     private static final int DESCRIPTION_COLUMN_WIDTH = Task.MAX_DESCRIPTION_LENGTH;
     private static final String TASK_ROW_FORMAT =
