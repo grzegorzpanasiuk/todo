@@ -16,7 +16,7 @@ public class Main {
     public static void main(String[] args) {
 
         Scanner scanner = new Scanner(System.in);
-        TaskList taskList = TaskList.empty();
+        TaskRepository taskRepository = TaskRepository.empty();
         Command command;
 
         do {
@@ -31,7 +31,7 @@ public class Main {
                         command = Command.EXIT;
                         break;
                     }
-                    addTaskAndReport(description.orElseThrow(), taskList);
+                    addTaskAndReport(description.orElseThrow(), taskRepository);
                     break;
                 case DELETE:
                     displayMessage("Delete task with number: ", false);
@@ -47,7 +47,7 @@ public class Main {
                         displayMessage("You didn't enter a number!", true);
                         break;
                     }
-                    boolean deleted = taskList.deleteById(taskNumberToBeDeleted);
+                    boolean deleted = taskRepository.deleteById(taskNumberToBeDeleted);
                     if (deleted) {
                         displayMessage("Task with number " + taskNumberToBeDeleted + " was deleted.", true);
                     } else {
@@ -58,7 +58,7 @@ public class Main {
                     displayMessage("Commands: " + Command.allowedCommands(), true);
                     break;
                 case LIST:
-                    List<Task> allTasks = taskList.findAll();
+                    List<Task> allTasks = taskRepository.findAll();
                     if (allTasks.isEmpty()) {
                         displayMessage("Task list is empty.", true);
                         break;
@@ -80,7 +80,7 @@ public class Main {
                         break;
                     }
 
-                    Optional<Task> found = taskList.findById(taskNumberToBeMarked);
+                    Optional<Task> found = taskRepository.findById(taskNumberToBeMarked);
                     found.ifPresentOrElse(
                             task -> {
                                 boolean marked = task.markAsDone();
@@ -121,8 +121,8 @@ public class Main {
         System.out.print(message);
     }
 
-    private static void addTaskAndReport(String description, TaskList taskList) {
-        List<String> errors = addTask(description, taskList);
+    private static void addTaskAndReport(String description, TaskRepository taskRepository) {
+        List<String> errors = addTask(description, taskRepository);
         if (!errors.isEmpty()) {
             for (String error : errors) {
                 displayMessage(error, true);
@@ -130,13 +130,13 @@ public class Main {
             return;
         }
         displayMessage("New task added.", true);
-        printAllTasks(taskList.findAll());
+        printAllTasks(taskRepository.findAll());
     }
 
-    static List<String> addTask(String description, TaskList taskList) {
+    static List<String> addTask(String description, TaskRepository taskRepository) {
         List<String> errors = findDescriptionErrors(description);
         if (errors.isEmpty()) {
-            taskList.add(description);
+            taskRepository.add(description);
         }
         return errors;
     }

@@ -47,23 +47,23 @@ public class MainTest {
 
     @Test
     public void validDescriptionIsAddedToTasks() {
-        TaskList taskList = TaskList.empty();
+        TaskRepository taskRepository = TaskRepository.empty();
         String description = "Learn Java";
 
-        List<String> errors = Main.addTask(description, taskList);
+        List<String> errors = Main.addTask(description, taskRepository);
 
         assertTrue(errors.isEmpty());
-        assertEquals(1, taskList.findAll().size());
-        assertEquals(description, taskList.findAll().getFirst().getDescription());
+        assertEquals(1, taskRepository.findAll().size());
+        assertEquals(description, taskRepository.findAll().getFirst().getDescription());
     }
 
     @Test
     public void emptyDescriptionIsNotAdded() {
-        TaskList taskList = TaskList.empty();
+        TaskRepository taskRepository = TaskRepository.empty();
 
-        List<String> errors = Main.addTask("", taskList);
+        List<String> errors = Main.addTask("", taskRepository);
 
-        assertTrue(taskList.findAll().isEmpty());
+        assertTrue(taskRepository.findAll().isEmpty());
         assertTrue(errors.contains("Description cannot be empty!"));
     }
 
