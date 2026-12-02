@@ -4,6 +4,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
+import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -20,10 +21,12 @@ public class TaskConsole implements CommandLineRunner {
 
     private final TaskRepository taskRepository;
     private final InputStream input;
+    private final PrintStream output;
 
-    public TaskConsole(TaskRepository taskRepository, InputStream input) {
+    public TaskConsole(TaskRepository taskRepository, InputStream input, PrintStream output) {
         this.taskRepository = taskRepository;
         this.input = input;
+        this.output = output;
     }
 
     @Override
@@ -32,7 +35,7 @@ public class TaskConsole implements CommandLineRunner {
         Command command;
 
         do {
-            System.out.println("Enter the command (type HELP for a list of allowed commands)");
+            output.println("Enter the command (type HELP for a list of allowed commands)");
             command = readTrimmedLine(scanner).map(Command::fromText).orElse(Command.EXIT);
             switch (command) {
                 case ADD:
@@ -128,12 +131,12 @@ public class TaskConsole implements CommandLineRunner {
         return Optional.of(scanner.nextLine().trim());
     }
 
-    private static void displayMessage(String message, boolean addNewLine) {
+    private void displayMessage(String message, boolean addNewLine) {
         if (addNewLine) message += "\n";
-        System.out.print(message);
+        output.print(message);
     }
 
-    private static void addTaskAndReport(String description, TaskRepository taskRepository) {
+    private void addTaskAndReport(String description, TaskRepository taskRepository) {
         List<String> errors = addTask(description, taskRepository);
         if (!errors.isEmpty()) {
             for (String error : errors) {
@@ -171,9 +174,9 @@ public class TaskConsole implements CommandLineRunner {
         return errors;
     }
 
-    private static void printAllTasks(List<Task> tasks) {
+    private void printAllTasks(List<Task> tasks) {
         for (Task task : tasks) {
-            System.out.println(formatTask(task));
+            output.println(formatTask(task));
         }
     }
 
