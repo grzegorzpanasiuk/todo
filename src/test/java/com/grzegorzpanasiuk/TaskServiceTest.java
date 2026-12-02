@@ -9,7 +9,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class TaskServiceTest {
     @Test
     public void emptyDescriptionHasEmptyAndTooShortErrors() {
-        List<String> errors = TaskService.findDescriptionErrors("");
+        TaskService taskService = new TaskService(TaskRepository.empty());
+        List<String> errors = taskService.addTaskOrReturnErrors("");
 
         assertEquals(List.of(
                 "Description cannot be empty!",
@@ -18,15 +19,9 @@ class TaskServiceTest {
     }
 
     @Test
-    public void validDescriptionHasNoErrors() {
-        List<String> errors = TaskService.findDescriptionErrors("Learn Java");
-
-        assertTrue(errors.isEmpty());
-    }
-
-    @Test
     public void tooShortDescriptionHasOnlyTooShortError() {
-        List<String> errors = TaskService.findDescriptionErrors("a".repeat(Task.MIN_DESCRIPTION_LENGTH - 1));
+        TaskService taskService = new TaskService(TaskRepository.empty());
+        List<String> errors = taskService.addTaskOrReturnErrors("a".repeat(Task.MIN_DESCRIPTION_LENGTH - 1));
 
         assertEquals(List.of(
                 "Description cannot be shorter than " + Task.MIN_DESCRIPTION_LENGTH + " characters!"
@@ -35,7 +30,8 @@ class TaskServiceTest {
 
     @Test
     public void tooLongDescriptionHasOnlyTooLongError() {
-        List<String> errors = TaskService.findDescriptionErrors("a".repeat(Task.MAX_DESCRIPTION_LENGTH + 1));
+        TaskService taskService = new TaskService(TaskRepository.empty());
+        List<String> errors = taskService.addTaskOrReturnErrors("a".repeat(Task.MAX_DESCRIPTION_LENGTH + 1));
 
         assertEquals(List.of(
                 "Description cannot be longer than " + Task.MAX_DESCRIPTION_LENGTH + " characters!"

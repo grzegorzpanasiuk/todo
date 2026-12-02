@@ -21,7 +21,7 @@ public class TaskService {
         return errors;
     }
 
-    static List<String> findDescriptionErrors(String description) {
+    private static List<String> findDescriptionErrors(String description) {
         List<String> errors = new ArrayList<>();
         if (Task.isDescriptionBlank(description)) {
             errors.add("Description cannot be empty!");
