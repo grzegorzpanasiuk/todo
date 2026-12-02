@@ -1,11 +1,16 @@
 package com.grzegorzpanasiuk;
 
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.stereotype.Component;
+
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
 
-public class TaskConsole {
+@Component
+public class TaskConsole implements CommandLineRunner {
 
     private static final int DESCRIPTION_COLUMN_WIDTH = Task.MAX_DESCRIPTION_LENGTH;
     private static final String TASK_ROW_FORMAT =
@@ -13,10 +18,17 @@ public class TaskConsole {
                     + " | Description: %-" + DESCRIPTION_COLUMN_WIDTH + "." + DESCRIPTION_COLUMN_WIDTH + "s"
                     + " | Status: %-3.3s";
 
-    public static void main(String[] args) {
+    private final TaskRepository taskRepository;
+    private final InputStream input;
 
-        Scanner scanner = new Scanner(System.in);
-        TaskRepository taskRepository = TaskRepository.empty();
+    public TaskConsole(TaskRepository taskRepository, InputStream input) {
+        this.taskRepository = taskRepository;
+        this.input = input;
+    }
+
+    @Override
+    public void run(String... args) {
+        Scanner scanner = new Scanner(input);
         Command command;
 
         do {
