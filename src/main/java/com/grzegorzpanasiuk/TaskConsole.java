@@ -5,7 +5,6 @@ import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
 import java.io.PrintStream;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
@@ -19,11 +18,13 @@ public class TaskConsole implements CommandLineRunner {
                     + " | Description: %-" + DESCRIPTION_COLUMN_WIDTH + "." + DESCRIPTION_COLUMN_WIDTH + "s"
                     + " | Status: %-3.3s";
 
+    private final TaskService taskService;
     private final TaskRepository taskRepository;
     private final InputStream input;
     private final PrintStream output;
 
-    public TaskConsole(TaskRepository taskRepository, InputStream input, PrintStream output) {
+    public TaskConsole(TaskService taskService, TaskRepository taskRepository, InputStream input, PrintStream output) {
+        this.taskService = taskService;
         this.taskRepository = taskRepository;
         this.input = input;
         this.output = output;
@@ -46,7 +47,7 @@ public class TaskConsole implements CommandLineRunner {
                         command = Command.EXIT;
                         break;
                     }
-                    addTaskAndReport(description.orElseThrow(), taskRepository);
+                    addTaskAndReport(description.orElseThrow());
                     break;
                 case DELETE:
                     displayMessage("Delete task with number: ", false);
@@ -136,8 +137,8 @@ public class TaskConsole implements CommandLineRunner {
         output.print(message);
     }
 
-    private void addTaskAndReport(String description, TaskRepository taskRepository) {
-        List<String> errors = addTask(description, taskRepository);
+    private void addTaskAndReport(String description) {
+        List<String> errors = taskService.addTaskOrReturnErrors(description);
         if (!errors.isEmpty()) {
             for (String error : errors) {
                 displayMessage(error, true);
@@ -146,32 +147,6 @@ public class TaskConsole implements CommandLineRunner {
         }
         displayMessage("New task added.", true);
         printAllTasks(taskRepository.findAll());
-    }
-
-    static List<String> addTask(String description, TaskRepository taskRepository) {
-        List<String> errors = findDescriptionErrors(description);
-        if (errors.isEmpty()) {
-            taskRepository.add(description);
-        }
-        return errors;
-    }
-
-    static List<String> findDescriptionErrors(String description) {
-        List<String> errors = new ArrayList<>();
-        if (Task.isDescriptionBlank(description)) {
-            errors.add("Description cannot be empty!");
-        }
-        if (Task.isDescriptionTooShort(description)) {
-            errors.add("Description cannot be shorter than "
-                    + Task.MIN_DESCRIPTION_LENGTH
-                    + " characters!");
-        }
-        if (Task.isDescriptionTooLong(description)) {
-            errors.add("Description cannot be longer than "
-                    + Task.MAX_DESCRIPTION_LENGTH
-                    + " characters!");
-        }
-        return errors;
     }
 
     private void printAllTasks(List<Task> tasks) {
