@@ -64,7 +64,7 @@ public class TaskConsole implements CommandLineRunner {
                         displayMessage("You didn't enter a number!", true);
                         break;
                     }
-                    boolean deleted = taskRepository.deleteById(taskNumberToBeDeleted);
+                    boolean deleted = taskService.delete(taskNumberToBeDeleted);
                     if (deleted) {
                         displayMessage("Task with number " + taskNumberToBeDeleted + " was deleted.", true);
                     } else {

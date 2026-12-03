@@ -76,4 +76,23 @@ class TaskServiceTest {
         assertEquals(description, tasks.getFirst().getDescription());
     }
 
+    @Test
+    public void deletingAddedTaskRemovesItAndReturnsTrue() {
+        TaskService taskService = new TaskService(TaskRepository.empty());
+        int id = taskService.add("Learn Java").get();
+
+        boolean deleted = taskService.delete(id);
+
+        assertTrue(deleted);
+        assertTrue(taskService.findAll().isEmpty());
+    }
+
+    @Test
+    public void deletingNonExistentTaskReturnsFalse() {
+        TaskService taskService = new TaskService(TaskRepository.empty());
+
+        boolean deleted = taskService.delete(1);
+
+        assertFalse(deleted);
+    }
 }

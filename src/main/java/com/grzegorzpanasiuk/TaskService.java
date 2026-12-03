@@ -26,6 +26,10 @@ public class TaskService {
         return taskRepository.findAll();
     }
 
+    boolean delete(int id) {
+        return taskRepository.deleteById(id);
+    }
+
     private static List<String> findDescriptionErrors(String description) {
         List<String> errors = new ArrayList<>();
         if (Task.isDescriptionBlank(description)) {
