@@ -138,7 +138,7 @@ public class TaskConsole implements CommandLineRunner {
     }
 
     private void addTaskAndReport(String description) {
-        List<String> errors = taskService.addTaskOrReturnErrors(description);
+        List<String> errors = taskService.add(description);
         if (!errors.isEmpty()) {
             for (String error : errors) {
                 displayMessage(error, true);

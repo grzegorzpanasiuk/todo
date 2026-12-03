@@ -13,7 +13,7 @@ public class TaskService {
         this.taskRepository = taskRepository;
     }
 
-    List<String> addTaskOrReturnErrors(String description) {
+    List<String> add(String description) {
         List<String> errors = findDescriptionErrors(description);
         if (errors.isEmpty()) {
             taskRepository.add(description);
