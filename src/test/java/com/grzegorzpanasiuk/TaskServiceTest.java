@@ -64,4 +64,16 @@ class TaskServiceTest {
         assertEquals(description, taskRepository.findAll().getFirst().getDescription());
     }
 
+    @Test
+    public void findAllReturnsAddedTasks() {
+        TaskService taskService = new TaskService(TaskRepository.empty());
+        String description = "Learn Java";
+        taskService.add(description);
+
+        List<Task> tasks = taskService.findAll();
+
+        assertEquals(1, tasks.size());
+        assertEquals(description, tasks.getFirst().getDescription());
+    }
+
 }

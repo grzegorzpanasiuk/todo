@@ -75,7 +75,7 @@ public class TaskConsole implements CommandLineRunner {
                     displayMessage("Commands: " + Command.allowedCommands(), true);
                     break;
                 case LIST:
-                    List<Task> allTasks = taskRepository.findAll();
+                    List<Task> allTasks = taskService.findAll();
                     if (allTasks.isEmpty()) {
                         displayMessage("Task list is empty.", true);
                         break;
@@ -147,7 +147,7 @@ public class TaskConsole implements CommandLineRunner {
             return;
         }
         displayMessage("New task added.", true);
-        printAllTasks(taskRepository.findAll());
+        printAllTasks(taskService.findAll());
     }
 
     private void printAllTasks(List<Task> tasks) {

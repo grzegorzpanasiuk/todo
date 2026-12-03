@@ -22,6 +22,10 @@ public class TaskService {
         return Either.left(errors);
     }
 
+    List<Task> findAll() {
+        return taskRepository.findAll();
+    }
+
     private static List<String> findDescriptionErrors(String description) {
         List<String> errors = new ArrayList<>();
         if (Task.isDescriptionBlank(description)) {
