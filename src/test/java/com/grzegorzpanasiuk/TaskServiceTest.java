@@ -10,6 +10,7 @@ class TaskServiceTest {
     @Test
     public void emptyDescriptionHasEmptyAndTooShortErrors() {
         TaskService taskService = new TaskService(TaskRepository.empty());
+
         List<String> errors = taskService.addTaskOrReturnErrors("");
 
         assertEquals(List.of(
@@ -21,6 +22,7 @@ class TaskServiceTest {
     @Test
     public void tooShortDescriptionHasOnlyTooShortError() {
         TaskService taskService = new TaskService(TaskRepository.empty());
+
         List<String> errors = taskService.addTaskOrReturnErrors("a".repeat(Task.MIN_DESCRIPTION_LENGTH - 1));
 
         assertEquals(List.of(
@@ -31,6 +33,7 @@ class TaskServiceTest {
     @Test
     public void tooLongDescriptionHasOnlyTooLongError() {
         TaskService taskService = new TaskService(TaskRepository.empty());
+
         List<String> errors = taskService.addTaskOrReturnErrors("a".repeat(Task.MAX_DESCRIPTION_LENGTH + 1));
 
         assertEquals(List.of(
