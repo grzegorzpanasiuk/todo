@@ -1,5 +1,6 @@
 package com.grzegorzpanasiuk;
 
+import io.vavr.control.Either;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -13,12 +14,12 @@ public class TaskService {
         this.taskRepository = taskRepository;
     }
 
-    List<String> add(String description) {
+    Either<List<String>, Integer> add(String description) {
         List<String> errors = findDescriptionErrors(description);
         if (errors.isEmpty()) {
-            taskRepository.add(description);
+            return Either.right(taskRepository.add(description));
         }
-        return errors;
+        return Either.left(errors);
     }
 
     private static List<String> findDescriptionErrors(String description) {

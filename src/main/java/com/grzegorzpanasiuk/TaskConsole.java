@@ -1,5 +1,6 @@
 package com.grzegorzpanasiuk;
 
+import io.vavr.control.Either;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
@@ -138,9 +139,9 @@ public class TaskConsole implements CommandLineRunner {
     }
 
     private void addTaskAndReport(String description) {
-        List<String> errors = taskService.add(description);
-        if (!errors.isEmpty()) {
-            for (String error : errors) {
+        Either<List<String>, Integer> result = taskService.add(description);
+        if (result.isLeft()) {
+            for (String error : result.getLeft()) {
                 displayMessage(error, true);
             }
             return;

@@ -1,5 +1,6 @@
 package com.grzegorzpanasiuk;
 
+import io.vavr.control.Either;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -11,7 +12,7 @@ class TaskServiceTest {
     public void emptyDescriptionHasEmptyAndTooShortErrors() {
         TaskService taskService = new TaskService(TaskRepository.empty());
 
-        List<String> errors = taskService.add("");
+        List<String> errors = taskService.add("").getLeft();
 
         assertEquals(List.of(
                 "Description cannot be empty!",
@@ -23,7 +24,7 @@ class TaskServiceTest {
     public void tooShortDescriptionHasOnlyTooShortError() {
         TaskService taskService = new TaskService(TaskRepository.empty());
 
-        List<String> errors = taskService.add("a".repeat(Task.MIN_DESCRIPTION_LENGTH - 1));
+        List<String> errors = taskService.add("a".repeat(Task.MIN_DESCRIPTION_LENGTH - 1)).getLeft();
 
         assertEquals(List.of(
                 "Description cannot be shorter than " + Task.MIN_DESCRIPTION_LENGTH + " characters!"
@@ -34,7 +35,7 @@ class TaskServiceTest {
     public void tooLongDescriptionHasOnlyTooLongError() {
         TaskService taskService = new TaskService(TaskRepository.empty());
 
-        List<String> errors = taskService.add("a".repeat(Task.MAX_DESCRIPTION_LENGTH + 1));
+        List<String> errors = taskService.add("a".repeat(Task.MAX_DESCRIPTION_LENGTH + 1)).getLeft();
 
         assertEquals(List.of(
                 "Description cannot be longer than " + Task.MAX_DESCRIPTION_LENGTH + " characters!"
@@ -46,10 +47,10 @@ class TaskServiceTest {
         TaskRepository taskRepository = TaskRepository.empty();
         String description = "Learn Java";
 
-        List<String> errors = new TaskService(taskRepository).add(description);
+        Either<List<String>, Integer> result = new TaskService(taskRepository).add(description);
 
-        assertTrue(errors.isEmpty());
-        assertEquals(1, taskRepository.findAll().size());
+        assertTrue(result.isRight());
+        assertEquals(taskRepository.findAll().getFirst().getId(), result.get());
         assertEquals(description, taskRepository.findAll().getFirst().getDescription());
     }
 
@@ -57,7 +58,7 @@ class TaskServiceTest {
     public void emptyDescriptionIsNotAdded() {
         TaskRepository taskRepository = TaskRepository.empty();
 
-        List<String> errors = new TaskService(taskRepository).add("");
+        List<String> errors = new TaskService(taskRepository).add("").getLeft();
 
         assertTrue(taskRepository.findAll().isEmpty());
         assertTrue(errors.contains("Description cannot be empty!"));
