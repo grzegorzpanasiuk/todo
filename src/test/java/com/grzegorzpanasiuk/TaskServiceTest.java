@@ -43,6 +43,16 @@ class TaskServiceTest {
     }
 
     @Test
+    public void emptyDescriptionIsNotAdded() {
+        TaskRepository taskRepository = TaskRepository.empty();
+
+        List<String> errors = new TaskService(taskRepository).add("").getLeft();
+
+        assertTrue(taskRepository.findAll().isEmpty());
+        assertTrue(errors.contains("Description cannot be empty!"));
+    }
+
+    @Test
     public void validDescriptionIsAddedToTasks() {
         TaskRepository taskRepository = TaskRepository.empty();
         String description = "Learn Java";
@@ -52,16 +62,6 @@ class TaskServiceTest {
         assertTrue(result.isRight());
         assertEquals(taskRepository.findAll().getFirst().getId(), result.get());
         assertEquals(description, taskRepository.findAll().getFirst().getDescription());
-    }
-
-    @Test
-    public void emptyDescriptionIsNotAdded() {
-        TaskRepository taskRepository = TaskRepository.empty();
-
-        List<String> errors = new TaskService(taskRepository).add("").getLeft();
-
-        assertTrue(taskRepository.findAll().isEmpty());
-        assertTrue(errors.contains("Description cannot be empty!"));
     }
 
 }
