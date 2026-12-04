@@ -135,15 +135,26 @@ public class TaskConsole implements CommandLineRunner {
     }
 
     private void addTaskAndReport(String description) {
-        Either<List<String>, Integer> result = taskService.add(description);
+        Either<List<DescriptionError>, Integer> result = taskService.add(description);
         if (result.isLeft()) {
-            for (String error : result.getLeft()) {
-                displayMessage(error, true);
+            for (DescriptionError error : result.getLeft()) {
+                displayMessage(toMessage(error), true);
             }
             return;
         }
         displayMessage("New task added.", true);
         printAllTasks(taskService.findAll());
+    }
+
+    private static String toMessage(DescriptionError error) {
+        return switch (error) {
+            case BLANK ->
+                    "Description cannot be empty!";
+            case TOO_SHORT ->
+                    "Description cannot be shorter than " + Task.MIN_DESCRIPTION_LENGTH + " characters!";
+            case TOO_LONG ->
+                    "Description cannot be longer than " + Task.MAX_DESCRIPTION_LENGTH + " characters!";
+        };
     }
 
     private void printAllTasks(List<Task> tasks) {

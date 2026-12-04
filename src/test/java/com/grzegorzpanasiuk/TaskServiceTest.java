@@ -9,47 +9,40 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TaskServiceTest {
     @Test
-    public void emptyDescriptionHasEmptyAndTooShortErrors() {
+    public void emptyDescriptionHasBlankAndTooShortErrors() {
         TaskService taskService = new TaskService(TaskRepository.empty());
 
-        List<String> errors = taskService.add("").getLeft();
+        List<DescriptionError> errors = taskService.add("").getLeft();
 
-        assertEquals(List.of(
-                "Description cannot be empty!",
-                "Description cannot be shorter than " + Task.MIN_DESCRIPTION_LENGTH + " characters!"
-        ), errors);
+        assertEquals(List.of(DescriptionError.BLANK, DescriptionError.TOO_SHORT), errors);
     }
 
     @Test
     public void tooShortDescriptionHasOnlyTooShortError() {
         TaskService taskService = new TaskService(TaskRepository.empty());
 
-        List<String> errors = taskService.add("a".repeat(Task.MIN_DESCRIPTION_LENGTH - 1)).getLeft();
+        List<DescriptionError> errors = taskService.add("a".repeat(Task.MIN_DESCRIPTION_LENGTH - 1)).getLeft();
 
-        assertEquals(List.of(
-                "Description cannot be shorter than " + Task.MIN_DESCRIPTION_LENGTH + " characters!"
-        ), errors);
+        assertEquals(List.of(DescriptionError.TOO_SHORT), errors);
     }
 
     @Test
     public void tooLongDescriptionHasOnlyTooLongError() {
         TaskService taskService = new TaskService(TaskRepository.empty());
 
-        List<String> errors = taskService.add("a".repeat(Task.MAX_DESCRIPTION_LENGTH + 1)).getLeft();
+        List<DescriptionError> errors = taskService.add("a".repeat(Task.MAX_DESCRIPTION_LENGTH + 1)).getLeft();
 
-        assertEquals(List.of(
-                "Description cannot be longer than " + Task.MAX_DESCRIPTION_LENGTH + " characters!"
-        ), errors);
+        assertEquals(List.of(DescriptionError.TOO_LONG), errors);
     }
 
     @Test
     public void emptyDescriptionIsNotAdded() {
         TaskRepository taskRepository = TaskRepository.empty();
 
-        List<String> errors = new TaskService(taskRepository).add("").getLeft();
+        List<DescriptionError> errors = new TaskService(taskRepository).add("").getLeft();
 
         assertTrue(taskRepository.findAll().isEmpty());
-        assertTrue(errors.contains("Description cannot be empty!"));
+        assertTrue(errors.contains(DescriptionError.BLANK));
     }
 
     @Test
@@ -57,7 +50,7 @@ class TaskServiceTest {
         TaskRepository taskRepository = TaskRepository.empty();
         String description = "Learn Java";
 
-        Either<List<String>, Integer> result = new TaskService(taskRepository).add(description);
+        Either<List<DescriptionError>, Integer> result = new TaskService(taskRepository).add(description);
 
         assertTrue(result.isRight());
         assertEquals(taskRepository.findAll().getFirst().getId(), result.get());

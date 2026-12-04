@@ -15,8 +15,8 @@ public class TaskService {
         this.taskRepository = taskRepository;
     }
 
-    Either<List<String>, Integer> add(String description) {
-        List<String> errors = findDescriptionErrors(description);
+    Either<List<DescriptionError>, Integer> add(String description) {
+        List<DescriptionError> errors = findDescriptionErrors(description);
         if (errors.isEmpty()) {
             return Either.right(taskRepository.add(description));
         }
@@ -39,20 +39,16 @@ public class TaskService {
         return found.orElseThrow().markAsDone() ? MarkResult.MARKED : MarkResult.ALREADY_DONE;
     }
 
-    private static List<String> findDescriptionErrors(String description) {
-        List<String> errors = new ArrayList<>();
+    private static List<DescriptionError> findDescriptionErrors(String description) {
+        List<DescriptionError> errors = new ArrayList<>();
         if (Task.isDescriptionBlank(description)) {
-            errors.add("Description cannot be empty!");
+            errors.add(DescriptionError.BLANK);
         }
         if (Task.isDescriptionTooShort(description)) {
-            errors.add("Description cannot be shorter than "
-                    + Task.MIN_DESCRIPTION_LENGTH
-                    + " characters!");
+            errors.add(DescriptionError.TOO_SHORT);
         }
         if (Task.isDescriptionTooLong(description)) {
-            errors.add("Description cannot be longer than "
-                    + Task.MAX_DESCRIPTION_LENGTH
-                    + " characters!");
+            errors.add(DescriptionError.TOO_LONG);
         }
         return errors;
     }
