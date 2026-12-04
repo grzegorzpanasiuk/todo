@@ -183,7 +183,7 @@ Gałąź `spring-boot-web` tworzona z końcowego stanu `spring-boot-console`.
 
 ## Kompromisy i tematy na później
 
-- **Komunikaty w serwisie.** `findDescriptionErrors` zwraca gotowe angielskie teksty, więc serwis zna treść komunikatów. Bardziej wzorcowo byłoby zwracać kody błędów, a tekst dobierać w interfejsie. Przenosimy metodę bez zmian (jedna zmiana naraz), a kody błędów to osobny refaktor.
+- **Komunikaty w serwisie — rozwiązane (2026-12-04).** Początkowo `findDescriptionErrors` zwracał gotowe angielskie teksty, więc serwis znał treść komunikatów (kompromis zaakceptowany przez mentora na czas migracji). Po wprowadzeniu `MarkResult` w cyklu 5d, dla spójności, serwis zwraca kody błędów: `enum DescriptionError { BLANK, TOO_SHORT, TOO_LONG }`, a `TaskService.add` zwraca `Either<List<DescriptionError>, Integer>`. Teksty dobiera interfejs (`TaskConsole.toMessage`, w fazie 2 kontroler). Zasada: serwis zwraca wyniki jako typy (`DescriptionError`, `MarkResult`), interfejs zamienia je na tekst.
 - **Bez osobnej klasy widoku w fazie 1 (decyzja).** `TaskConsole` dalej pisze bezpośrednio do `System.out`. Pomysł mentora z klasą widoku (`ConsoleView`/`PrintViewer` z `PrintStream` przekazywanym z zewnątrz) pomijamy na gałęziach Springa, bo:
   - nic z niej nie przejdzie do fazy 2, w której widokiem jest szablon Thymeleaf z `Model` ze Spring MVC,
   - wspólny interfejs dla konsoli (pętla) i www (żądanie → odpowiedź) byłby wymuszony (YAGNI),
