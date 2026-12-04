@@ -20,13 +20,11 @@ public class TaskConsole implements CommandLineRunner {
                     + " | Status: %-3.3s";
 
     private final TaskService taskService;
-    private final TaskRepository taskRepository;
     private final InputStream input;
     private final PrintStream output;
 
-    public TaskConsole(TaskService taskService, TaskRepository taskRepository, InputStream input, PrintStream output) {
+    public TaskConsole(TaskService taskService, InputStream input, PrintStream output) {
         this.taskService = taskService;
-        this.taskRepository = taskRepository;
         this.input = input;
         this.output = output;
     }
@@ -97,18 +95,16 @@ public class TaskConsole implements CommandLineRunner {
                         break;
                     }
 
-                    Optional<Task> found = taskRepository.findById(taskNumberToBeMarked);
-                    found.ifPresentOrElse(
-                            task -> {
-                                boolean marked = task.markAsDone();
-                                if (marked) {
-                                    displayMessage("Task with number " + task.getId() + " was marked as done.", true);
-                                } else {
-                                    displayMessage("Task with number " + task.getId() + " was already marked as done!", true);
-                                }
-                            },
-                            () -> displayMessage("Task with number " + taskNumberToBeMarked + " does not exist!", true)
-                    );
+                    MarkResult result = taskService.markAsDone(taskNumberToBeMarked);
+                    String message = switch (result) {
+                        case MARKED ->
+                                "Task with number " + taskNumberToBeMarked + " was marked as done.";
+                        case ALREADY_DONE ->
+                                "Task with number " + taskNumberToBeMarked + " was already marked as done!";
+                        case NOT_FOUND ->
+                                "Task with number " + taskNumberToBeMarked + " does not exist!";
+                    };
+                    displayMessage(message, true);
                     break;
                 case UNKNOWN:
                     displayMessage("Invalid command, allowed commands are: " + Command.allowedCommands(), true);

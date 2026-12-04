@@ -95,4 +95,36 @@ class TaskServiceTest {
 
         assertFalse(deleted);
     }
+
+    @Test
+    public void markingAddedTaskReturnsMarkedAndMarksIt() {
+        TaskService taskService = new TaskService(TaskRepository.empty());
+        int id = taskService.add("Learn Java").get();
+
+        MarkResult markResult = taskService.markAsDone(id);
+
+        assertSame(MarkResult.MARKED, markResult);
+        assertTrue(taskService.findAll().getFirst().isDone());
+    }
+
+    @Test
+    public void markingTaskTwiceReturnsAlreadyDone() {
+        TaskService taskService = new TaskService(TaskRepository.empty());
+        int id = taskService.add("Learn Java").get();
+        taskService.markAsDone(id);
+
+        MarkResult markResult = taskService.markAsDone(id);
+
+        assertSame(MarkResult.ALREADY_DONE, markResult);
+    }
+
+    @Test
+    public void markingNonExistentTaskReturnsNotFound() {
+        TaskService taskService = new TaskService(TaskRepository.empty());
+        int id = taskService.add("Learn Java").get();
+
+        MarkResult markResult = taskService.markAsDone(id + 1);
+
+        assertSame(MarkResult.NOT_FOUND, markResult);
+    }
 }

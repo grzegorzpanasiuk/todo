@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class TaskService {
@@ -28,6 +29,14 @@ public class TaskService {
 
     boolean delete(int id) {
         return taskRepository.deleteById(id);
+    }
+
+    MarkResult markAsDone(int id) {
+        Optional<Task> found = taskRepository.findById(id);
+        if (found.isEmpty()) {
+            return MarkResult.NOT_FOUND;
+        }
+        return found.orElseThrow().markAsDone() ? MarkResult.MARKED : MarkResult.ALREADY_DONE;
     }
 
     private static List<String> findDescriptionErrors(String description) {

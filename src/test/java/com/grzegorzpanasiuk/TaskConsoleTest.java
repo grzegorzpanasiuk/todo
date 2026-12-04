@@ -219,10 +219,8 @@ public class TaskConsoleTest {
 
     private static String runConsole(String input) {
         ByteArrayOutputStream screen = new ByteArrayOutputStream();
-        TaskRepository taskRepository = TaskRepository.empty();
         TaskConsole console = new TaskConsole(
-                new TaskService(taskRepository),
-                taskRepository,
+                new TaskService(TaskRepository.empty()),
                 new ByteArrayInputStream(input.getBytes()),
                 new PrintStream(screen));
 
