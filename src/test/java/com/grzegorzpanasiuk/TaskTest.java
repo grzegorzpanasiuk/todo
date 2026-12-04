@@ -10,14 +10,14 @@ import static org.junit.jupiter.api.Assertions.*;
 public class TaskTest {
 
     @Test
-    public void newTaskIsNotDone() {
+    public void isDone_newTask_returnsFalse() {
         Task newTask = new Task(1, "This is description");
 
         assertFalse(newTask.isDone());
     }
 
     @Test
-    public void taskMarkedAsDoneIsDone() {
+    public void markAsDone_notDoneTask_makesTaskDone() {
         Task task = new Task(1, "This is another description");
 
         task.markAsDone();
@@ -26,7 +26,7 @@ public class TaskTest {
     }
 
     @Test
-    public void markingNotDoneTaskAsDoneReturnsTrue() {
+    public void markAsDone_notDoneTask_returnsTrue() {
         Task task = new Task(1, "This is another description");
 
         boolean marked = task.markAsDone();
@@ -35,7 +35,7 @@ public class TaskTest {
     }
 
     @Test
-    public void markingAlreadyDoneTaskAsDoneReturnsFalse() {
+    public void markAsDone_alreadyDoneTask_returnsFalse() {
         Task task = new Task(1, "This is description");
         task.markAsDone();
 
@@ -45,53 +45,53 @@ public class TaskTest {
     }
 
     @Test
-    public void cannotCreateTaskWithBlankDescription() {
+    public void constructor_blankDescription_throwsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () ->
                 new Task(1, "  ")
         );
     }
 
     @Test
-    public void cannotCreateTaskWithTooShortDescription() {
+    public void constructor_tooShortDescription_throwsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () ->
                 new Task(1, "a".repeat(Task.MIN_DESCRIPTION_LENGTH - 1))
         );
     }
 
     @Test
-    public void cannotCreateTaskWithTooLongDescription() {
+    public void constructor_tooLongDescription_throwsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () ->
                 new Task(1, "a".repeat(Task.MAX_DESCRIPTION_LENGTH + 1))
         );
     }
 
     @Test
-    public void blankDescriptionIsNotValid() {
+    public void isValidDescription_blankDescription_returnsFalse() {
         assertFalse(Task.isValidDescription("  "));
     }
 
     @Test
-    public void nonBlankDescriptionIsValid() {
+    public void isValidDescription_nonBlankDescription_returnsTrue() {
         assertTrue(Task.isValidDescription("Learn Java"));
     }
 
     @Test
-    public void tooLongDescriptionIsNotValid() {
+    public void isValidDescription_tooLongDescription_returnsFalse() {
         assertFalse(Task.isValidDescription("a".repeat(Task.MAX_DESCRIPTION_LENGTH + 1)));
     }
 
     @Test
-    public void descriptionWithMaxLengthIsValid() {
+    public void isValidDescription_maxLengthDescription_returnsTrue() {
         assertTrue(Task.isValidDescription("a".repeat(Task.MAX_DESCRIPTION_LENGTH)));
     }
 
     @Test
-    public void tooShortDescriptionIsNotValid() {
+    public void isValidDescription_tooShortDescription_returnsFalse() {
         assertFalse(Task.isValidDescription("a".repeat(Task.MIN_DESCRIPTION_LENGTH - 1)));
     }
 
     @Test
-    public void descriptionWithMinLengthIsValid() {
+    public void isValidDescription_minLengthDescription_returnsTrue() {
         assertTrue(Task.isValidDescription("a".repeat(Task.MIN_DESCRIPTION_LENGTH)));
     }
 }
