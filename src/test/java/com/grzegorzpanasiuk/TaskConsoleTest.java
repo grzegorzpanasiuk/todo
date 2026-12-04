@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class TaskConsoleTest {
     @Test
-    public void readTrimmedLineRemovesSurroundingWhitespace() {
+    public void readTrimmedLine_lineWithSurroundingSpaces_returnsTrimmedLine() {
         Scanner scanner = new Scanner("  Learn Java   \n");
 
         Optional<String> line = TaskConsole.readTrimmedLine(scanner);
@@ -22,7 +22,7 @@ public class TaskConsoleTest {
     }
 
     @Test
-    public void readTrimmedLineReturnsEmptyTextForEmptyLine() {
+    public void readTrimmedLine_emptyLine_returnsEmptyText() {
         Scanner scanner = new Scanner("\n");
 
         Optional<String> line = TaskConsole.readTrimmedLine(scanner);
@@ -31,7 +31,7 @@ public class TaskConsoleTest {
     }
 
     @Test
-    public void readTrimmedLineReturnsEmptyWhenInputHasEnded() {
+    public void readTrimmedLine_endOfInput_returnsEmptyOptional() {
         Scanner scanner = new Scanner("");
 
         Optional<String> line = TaskConsole.readTrimmedLine(scanner);
@@ -40,7 +40,7 @@ public class TaskConsoleTest {
     }
 
     @Test
-    public void listCommandPrintsEmptyMessageOrTasks() {
+    public void run_listCommand_printsEmptyMessageOrTasks() {
         String output = runConsole("""
                 LIST
                 ADD
@@ -63,7 +63,7 @@ public class TaskConsoleTest {
     }
 
     @Test
-    public void invalidDescriptionsPrintValidationErrors() {
+    public void run_invalidDescriptions_printsValidationErrors() {
         String tooShort = "a".repeat(Task.MIN_DESCRIPTION_LENGTH - 1);
         String tooLong = "a".repeat(Task.MAX_DESCRIPTION_LENGTH + 1);
 
@@ -91,7 +91,7 @@ public class TaskConsoleTest {
     }
 
     @Test
-    public void markCommandPrintsMessageForEveryOutcome() {
+    public void run_markCommand_printsMessageForEveryOutcome() {
         String output = runConsole("""
                 ADD
                 Learn Java
@@ -127,7 +127,7 @@ public class TaskConsoleTest {
     }
 
     @Test
-    public void deleteCommandPrintsMessageForEveryOutcome() {
+    public void run_deleteCommand_printsMessageForEveryOutcome() {
         String output = runConsole("""
                 ADD
                 Learn Java
@@ -165,7 +165,7 @@ public class TaskConsoleTest {
     }
 
     @Test
-    public void helpAndInvalidInputPrintAllowedCommands() {
+    public void run_helpAndInvalidInput_printsAllowedCommands() {
         String output = runConsole("""
                 HELP
                 FOO
@@ -186,7 +186,7 @@ public class TaskConsoleTest {
     }
 
     @Test
-    public void commandsIgnoreCaseAndSurroundingSpaces() {
+    public void run_commandsInMixedCaseWithSpaces_recognizesCommands() {
         String output = runConsole("""
                   list \s
                 exit
@@ -201,7 +201,7 @@ public class TaskConsoleTest {
     }
 
     @Test
-    public void endOfInputDuringCommandSaysGoodbye() {
+    public void run_endOfInputDuringCommand_saysGoodbye() {
         String output = runConsole("""
                 ADD
                 Learn Java

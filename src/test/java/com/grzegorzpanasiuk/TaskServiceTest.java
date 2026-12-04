@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TaskServiceTest {
     @Test
-    public void emptyDescriptionHasBlankAndTooShortErrors() {
+    public void add_emptyDescription_returnsBlankAndTooShortErrors() {
         TaskService taskService = new TaskService(TaskRepository.empty());
 
         List<DescriptionError> errors = taskService.add("").getLeft();
@@ -18,7 +18,7 @@ class TaskServiceTest {
     }
 
     @Test
-    public void tooShortDescriptionHasOnlyTooShortError() {
+    public void add_tooShortDescription_returnsOnlyTooShortError() {
         TaskService taskService = new TaskService(TaskRepository.empty());
 
         List<DescriptionError> errors = taskService.add("a".repeat(Task.MIN_DESCRIPTION_LENGTH - 1)).getLeft();
@@ -27,7 +27,7 @@ class TaskServiceTest {
     }
 
     @Test
-    public void tooLongDescriptionHasOnlyTooLongError() {
+    public void add_tooLongDescription_returnsOnlyTooLongError() {
         TaskService taskService = new TaskService(TaskRepository.empty());
 
         List<DescriptionError> errors = taskService.add("a".repeat(Task.MAX_DESCRIPTION_LENGTH + 1)).getLeft();
@@ -36,7 +36,7 @@ class TaskServiceTest {
     }
 
     @Test
-    public void emptyDescriptionIsNotAdded() {
+    public void add_emptyDescription_doesNotStoreTask() {
         TaskRepository taskRepository = TaskRepository.empty();
 
         List<DescriptionError> errors = new TaskService(taskRepository).add("").getLeft();
@@ -46,7 +46,7 @@ class TaskServiceTest {
     }
 
     @Test
-    public void validDescriptionIsAddedToTasks() {
+    public void add_validDescription_storesTaskAndReturnsItsId() {
         TaskRepository taskRepository = TaskRepository.empty();
         String description = "Learn Java";
 
@@ -58,7 +58,7 @@ class TaskServiceTest {
     }
 
     @Test
-    public void findAllReturnsAddedTasks() {
+    public void findAll_afterAdd_returnsAddedTask() {
         TaskService taskService = new TaskService(TaskRepository.empty());
         String description = "Learn Java";
         taskService.add(description);
@@ -70,7 +70,7 @@ class TaskServiceTest {
     }
 
     @Test
-    public void deletingAddedTaskRemovesItAndReturnsTrue() {
+    public void delete_existingTask_removesItAndReturnsTrue() {
         TaskService taskService = new TaskService(TaskRepository.empty());
         int id = taskService.add("Learn Java").get();
 
@@ -81,7 +81,7 @@ class TaskServiceTest {
     }
 
     @Test
-    public void deletingNonExistentTaskReturnsFalse() {
+    public void delete_nonExistentTask_returnsFalse() {
         TaskService taskService = new TaskService(TaskRepository.empty());
 
         boolean deleted = taskService.delete(1);
@@ -90,7 +90,7 @@ class TaskServiceTest {
     }
 
     @Test
-    public void markingAddedTaskReturnsMarkedAndMarksIt() {
+    public void markAsDone_notDoneTask_marksItAndReturnsMarked() {
         TaskService taskService = new TaskService(TaskRepository.empty());
         int id = taskService.add("Learn Java").get();
 
@@ -101,7 +101,7 @@ class TaskServiceTest {
     }
 
     @Test
-    public void markingTaskTwiceReturnsAlreadyDone() {
+    public void markAsDone_alreadyDoneTask_returnsAlreadyDone() {
         TaskService taskService = new TaskService(TaskRepository.empty());
         int id = taskService.add("Learn Java").get();
         taskService.markAsDone(id);
@@ -112,7 +112,7 @@ class TaskServiceTest {
     }
 
     @Test
-    public void markingNonExistentTaskReturnsNotFound() {
+    public void markAsDone_nonExistentTask_returnsNotFound() {
         TaskService taskService = new TaskService(TaskRepository.empty());
         int id = taskService.add("Learn Java").get();
 

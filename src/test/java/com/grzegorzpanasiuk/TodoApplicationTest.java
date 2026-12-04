@@ -32,6 +32,6 @@ public class TodoApplicationTest {
     }
 
     @Test
-    void applicationRunsConsoleScenarioWithoutErrors() {
+    void application_addAndListScenario_runsWithoutErrors() {
     }
 }
