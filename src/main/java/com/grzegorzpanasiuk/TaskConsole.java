@@ -20,28 +20,27 @@ public class TaskConsole implements CommandLineRunner {
                     + " | Status: %-3.3s";
 
     private final TaskService taskService;
-    private final InputStream input;
+    private final Scanner scanner;
     private final PrintStream output;
 
     public TaskConsole(TaskService taskService, InputStream input, PrintStream output) {
         this.taskService = taskService;
-        this.input = input;
+        this.scanner = new Scanner(input);
         this.output = output;
     }
 
     @Override
     public void run(String... args) {
-        Scanner scanner = new Scanner(input);
         Command command;
 
         do {
             output.println("Enter the command (type HELP for a list of allowed commands)");
-            command = readTrimmedLine(scanner).map(Command::fromText).orElse(Command.EXIT);
+            command = readTrimmedLine().map(Command::fromText).orElse(Command.EXIT);
             switch (command) {
                 case ADD:
                     displayMessage("Description (" + Task.MIN_DESCRIPTION_LENGTH
                             + "-" + Task.MAX_DESCRIPTION_LENGTH + " characters): ", false);
-                    Optional<String> description = readTrimmedLine(scanner);
+                    Optional<String> description = readTrimmedLine();
                     if (description.isEmpty()) {
                         command = Command.EXIT;
                         break;
@@ -50,7 +49,7 @@ public class TaskConsole implements CommandLineRunner {
                     break;
                 case DELETE:
                     displayMessage("Delete task with number: ", false);
-                    Optional<String> taskToDelete = readTrimmedLine(scanner);
+                    Optional<String> taskToDelete = readTrimmedLine();
                     if (taskToDelete.isEmpty()) {
                         command = Command.EXIT;
                         break;
@@ -82,7 +81,7 @@ public class TaskConsole implements CommandLineRunner {
                     break;
                 case MARK:
                     displayMessage("Mark given task as done, enter task number: ", false);
-                    Optional<String> taskToMarkAsDone = readTrimmedLine(scanner);
+                    Optional<String> taskToMarkAsDone = readTrimmedLine();
                     if (taskToMarkAsDone.isEmpty()) {
                         command = Command.EXIT;
                         break;
@@ -122,7 +121,7 @@ public class TaskConsole implements CommandLineRunner {
      *         or an empty {@code Optional} when the input has ended,
      *         e.g. the user pressed Ctrl+D or piped input ran out
      */
-    private static Optional<String> readTrimmedLine(Scanner scanner) {
+    private Optional<String> readTrimmedLine() {
         if (!scanner.hasNextLine()) {
             return Optional.empty();
         }
