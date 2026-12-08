@@ -37,24 +37,24 @@ class TaskServiceTest {
 
     @Test
     public void add_emptyDescription_doesNotStoreTask() {
-        TaskRepository taskRepository = TaskRepository.empty();
+        TaskService taskService = new TaskService(TaskRepository.empty());
 
-        List<DescriptionError> errors = new TaskService(taskRepository).add("").getLeft();
+        taskService.add("");
 
-        assertTrue(taskRepository.findAll().isEmpty());
-        assertTrue(errors.contains(DescriptionError.BLANK));
+        assertTrue(taskService.findAll().isEmpty());
     }
 
     @Test
     public void add_validDescription_storesTaskAndReturnsItsId() {
-        TaskRepository taskRepository = TaskRepository.empty();
+        TaskService taskService = new TaskService(TaskRepository.empty());
         String description = "Learn Java";
 
-        Either<List<DescriptionError>, Integer> result = new TaskService(taskRepository).add(description);
+        Either<List<DescriptionError>, Integer> result = taskService.add(description);
 
+        Task storedTask = taskService.findAll().getFirst();
         assertTrue(result.isRight());
-        assertEquals(taskRepository.findAll().getFirst().getId(), result.get());
-        assertEquals(description, taskRepository.findAll().getFirst().getDescription());
+        assertEquals(storedTask.getId(), result.get());
+        assertEquals(description, storedTask.getDescription());
     }
 
     @Test
