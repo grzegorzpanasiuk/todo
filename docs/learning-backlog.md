@@ -75,9 +75,9 @@ Kategorie: [Spring Boot](#spring-boot) · [Testy](#testy) · [Java](#java) · [P
 - **Status:** do zgłębienia
 
 ### Testy charakteryzujące i praca z istniejącym kodem
-- **Skąd:** testy scenariuszy konsoli (`TaskConsoleTest`, `run_…`) przed refaktoryzacją w kroku 5
-- **Po co:** techniki bezpiecznej zmiany kodu, który nie ma testów: „szwy” (*seams*), testy utrwalające obecne zachowanie, rozbijanie zależności
-- **Od czego zacząć:** Michael Feathers, „Working Effectively with Legacy Code”
+- **Skąd:** testy scenariuszy konsoli (`TaskConsoleTest`, `run_…`) przed refaktoryzacją w kroku 5; uwaga mentora w PR #10, że porównanie całego wyjścia jest kruche (zmiana jednej frazy psuje wiele testów)
+- **Po co:** techniki bezpiecznej zmiany kodu, który nie ma testów: „szwy” (*seams*), testy utrwalające obecne zachowanie, rozbijanie zależności. Rola testu zmienia się po refaktoryzacji: siatka bezpieczeństwa ma łapać każdą zmianę, a test opisujący zachowanie ma pozwalać na zmiany celowe. *Golden master* i *approval testing*: oczekiwane wyjście w osobnym pliku, zmianę się przegląda i zatwierdza zamiast ręcznie poprawiać testy
+- **Od czego zacząć:** Michael Feathers, „Working Effectively with Legacy Code”; biblioteka ApprovalTests.Java (approvaltests.com)
 - **Status:** do zgłębienia
 
 ### Piramida testów
