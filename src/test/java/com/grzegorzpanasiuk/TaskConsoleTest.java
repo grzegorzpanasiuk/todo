@@ -19,8 +19,13 @@ public class TaskConsoleTest {
     private static final String NOT_A_NUMBER = "You didn't enter a number!";
     private static final String GOODBYE = "Goodbye!";
 
+    /**
+     * The only test that compares console output character by character.
+     * The other scenario tests use {@link org.junit.jupiter.api.Assertions#assertLinesMatch(java.util.List, java.util.List)},
+     * which falls back to regex matching and would miss changes such as a missing "." or parentheses.
+     */
     @Test
-    public void run_listCommand_printsEmptyMessageOrTasks() {
+    public void run_addAndListScenario_printsExactOutput() {
         String output = runConsole("""
                 LIST
                 ADD
