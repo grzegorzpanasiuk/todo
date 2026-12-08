@@ -122,7 +122,7 @@ public class TaskConsole implements CommandLineRunner {
      *         or an empty {@code Optional} when the input has ended,
      *         e.g. the user pressed Ctrl+D or piped input ran out
      */
-    static Optional<String> readTrimmedLine(Scanner scanner) {
+    private static Optional<String> readTrimmedLine(Scanner scanner) {
         if (!scanner.hasNextLine()) {
             return Optional.empty();
         }

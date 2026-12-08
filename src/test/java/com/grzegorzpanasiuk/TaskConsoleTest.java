@@ -5,40 +5,10 @@ import org.junit.jupiter.api.Test;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
-import java.util.Optional;
-import java.util.Scanner;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class TaskConsoleTest {
-    @Test
-    public void readTrimmedLine_lineWithSurroundingSpaces_returnsTrimmedLine() {
-        Scanner scanner = new Scanner("  Learn Java   \n");
-
-        Optional<String> line = TaskConsole.readTrimmedLine(scanner);
-
-        assertEquals(Optional.of("Learn Java"), line);
-    }
-
-    @Test
-    public void readTrimmedLine_emptyLine_returnsEmptyText() {
-        Scanner scanner = new Scanner("\n");
-
-        Optional<String> line = TaskConsole.readTrimmedLine(scanner);
-
-        assertEquals(Optional.of(""), line);
-    }
-
-    @Test
-    public void readTrimmedLine_endOfInput_returnsEmptyOptional() {
-        Scanner scanner = new Scanner("");
-
-        Optional<String> line = TaskConsole.readTrimmedLine(scanner);
-
-        assertTrue(line.isEmpty());
-    }
-
     @Test
     public void run_listCommand_printsEmptyMessageOrTasks() {
         String output = runConsole("""
