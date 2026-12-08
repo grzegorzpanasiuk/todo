@@ -166,6 +166,18 @@ Kategorie: [Spring Boot](#spring-boot) · [Testy](#testy) · [Java](#java) · [P
 - **Od czego zacząć:** Martin Fowler, „Refactoring” (2. wydanie); refactoring.com/catalog
 - **Status:** do zgłębienia
 
+### Ulepszenia konsoli na linii `main`
+- **Skąd:** przegląd `TaskConsole` po uwadze mentora o tworzeniu `Scanner` w konstruktorze (PR #10, 2026-12-08). Na gałęziach Springa konsola znika w fazie 2, więc ulepszenia robimy w `Main` na linii `main`, gdzie konsola zostaje na stałe
+- **Po co:** ćwiczenie z rozpoznawania „zapachów” kodu i refaktoryzacji małymi krokami. Kandydaci, każdy jako osobny commit `refactor:`:
+  1. powtórzone czytanie numeru zadania w DELETE i MARK (przeczytaj linię, zakończ przy końcu wejścia, wypisz „You didn't enter a number!”): wspólna metoda z trzema wynikami (koniec wejścia, nie liczba, liczba), podobny problem jak `MarkResult`. Częściowo zrobione: `parseTaskNumber` na lokalnej gałęzi `main-console-cleanup` (`672911d`)
+  2. parametr-flaga w `displayMessage(String, boolean addNewLine)`: `true` w wywołaniu nic nie mówi, a `print` / `println` już to wyrażają
+  3. długa metoda `main` z logiką wszystkich komend w `switch`: wydzielić obsługę komend (np. `handleAdd`, `handleDelete`, `handleMark`), co wymaga pomysłu, jak metoda ma zasygnalizować koniec pętli; zależy od punktu 1
+  4. `scanner.close()` zamyka `System.in`, którego konsola nie otworzyła (zasada „zamyka ten, kto otworzył”)
+  5. drobiazgi: tekst „Task with number X does not exist!” w dwóch miejscach; `displayMessage` zmienia swój parametr (`message += "\n"`)
+- **Uwaga:** na `main` nie ma testów scenariuszy konsoli (powstały dopiero na gałęzi `task-service`), więc najpierw potrzebna jest siatka bezpieczeństwa: porównanie wyjścia albo testy scenariuszy, które wymagają podania wejścia i wyjścia z zewnątrz (łączy się z pomysłem klasy widoku z planu migracji)
+- **Od czego zacząć:** Martin Fowler, „Refactoring” (2. wydanie): „Remove Flag Argument”, „Extract Function”, zapachy „Long Function” i „Duplicated Code”
+- **Status:** do zgłębienia
+
 ---
 
 ## Git i narzędzia
