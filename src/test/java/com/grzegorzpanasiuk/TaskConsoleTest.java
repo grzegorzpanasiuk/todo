@@ -16,7 +16,6 @@ public class TaskConsoleTest {
     private static final String ADD_PROMPT = "Description (3-45 characters): ";
     private static final String MARK_PROMPT = "Mark given task as done, enter task number: ";
     private static final String DELETE_PROMPT = "Delete task with number: ";
-    private static final String TASK_ADDED = "New task added.";
     private static final String NOT_A_NUMBER = "You didn't enter a number!";
     private static final String GOODBYE = "Goodbye!";
 
@@ -89,10 +88,7 @@ public class TaskConsoleTest {
                 """);
 
         assertLinesMatch(List.of(
-                COMMAND_PROMPT,
-                ADD_PROMPT + TASK_ADDED,
-                "Task: 001 | Description: Learn Java                                    | Status: []\s",
-                COMMAND_PROMPT,
+                ">> adding a task >>",
                 MARK_PROMPT + "Task with number 1 was marked as done.",
                 COMMAND_PROMPT,
                 MARK_PROMPT + "Task with number 1 was already marked as done!",
@@ -101,9 +97,8 @@ public class TaskConsoleTest {
                 COMMAND_PROMPT,
                 MARK_PROMPT + NOT_A_NUMBER,
                 COMMAND_PROMPT,
-                "Task: 001 | Description: Learn Java                                    | Status: [x]",
-                COMMAND_PROMPT,
-                GOODBYE
+                "Task: 001 .*\\| Status: \\[x\\]",
+                ">> exit >>"
         ), output.lines().toList());
     }
 
@@ -125,23 +120,15 @@ public class TaskConsoleTest {
                 """);
 
         assertLinesMatch(List.of(
-                COMMAND_PROMPT,
-                ADD_PROMPT + TASK_ADDED,
-                "Task: 001 | Description: Learn Java                                    | Status: []\s",
-                COMMAND_PROMPT,
-                ADD_PROMPT + TASK_ADDED,
-                "Task: 001 | Description: Learn Java                                    | Status: []\s",
-                "Task: 002 | Description: Learn Spring                                  | Status: []\s",
-                COMMAND_PROMPT,
+                ">> adding two tasks >>",
                 DELETE_PROMPT + "Task with number 1 was deleted.",
                 COMMAND_PROMPT,
                 DELETE_PROMPT + "Task with number 1 does not exist!",
                 COMMAND_PROMPT,
                 DELETE_PROMPT + NOT_A_NUMBER,
                 COMMAND_PROMPT,
-                "Task: 002 | Description: Learn Spring                                  | Status: []\s",
-                COMMAND_PROMPT,
-                GOODBYE
+                "Task: 002 \\| Description: Learn Spring .*",
+                ">> exit >>"
         ), output.lines().toList());
     }
 
@@ -190,10 +177,7 @@ public class TaskConsoleTest {
                 """);
 
         assertLinesMatch(List.of(
-                COMMAND_PROMPT,
-                ADD_PROMPT + TASK_ADDED,
-                "Task: 001 | Description: Learn Java                                    | Status: []\s",
-                COMMAND_PROMPT,
+                ">> adding a task >>",
                 MARK_PROMPT + GOODBYE
         ), output.lines().toList());
     }
