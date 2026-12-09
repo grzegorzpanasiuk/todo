@@ -4,6 +4,7 @@ import io.vavr.control.Either;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -110,5 +111,24 @@ class TaskServiceTest {
         MarkResult markResult = taskService.markAsDone(id + 1);
 
         assertSame(MarkResult.NOT_FOUND, markResult);
+    }
+
+    @Test
+    public void assignCategory_existingTask_setsCategoryAndReturnsTrue() {
+        int id = taskService.add("Learn Java").get();
+
+        boolean categoryAssigned = taskService.assignCategory(id, Category.WORK);
+
+        assertTrue(categoryAssigned);
+        assertEquals(Optional.of(Category.WORK), taskService.findAll().getFirst().getCategory());
+    }
+
+    @Test
+    public void assignCategory_nonExistentTask_returnsFalse() {
+        int id = taskService.add("Learn Java").get();
+
+        boolean categoryAssigned = taskService.assignCategory(id + 1, Category.WORK);
+
+        assertFalse(categoryAssigned);
     }
 }
