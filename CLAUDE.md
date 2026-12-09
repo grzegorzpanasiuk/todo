@@ -4,7 +4,7 @@ Ten plik zawiera wskazówki dla Claude Code dotyczące pracy w tym repozytorium.
 
 ## Cel projektu
 
-Właściciel uczy się na tym projekcie Javy, programowania obiektowego i dobrych praktyk pisania kodu, ze szczególnym naciskiem na testy jednostkowe i refaktoryzację.
+Właściciel uczy się na tym projekcie Javy, programowania obiektowego i dobrych praktyk pisania kodu, ze szczególnym naciskiem na testy jednostkowe i refaktoryzację. Od fazy 1 migracji uczy się też frameworka Spring Boot (kontener, beany, wstrzykiwanie zależności, a w fazie 2 aplikacja www).
 
 ## Zasady pracy
 
@@ -16,22 +16,56 @@ Właściciel uczy się na tym projekcie Javy, programowania obiektowego i dobryc
 ## Styl nauki
 
 - Odpowiadaj po polsku. Nazwy w kodzie (klasy, metody, zmienne, testy) pozostają po angielsku. Zwracaj uwagę na poprawne, czytelne nazewnictwo.
-- Nowe funkcje i refaktoryzacje proponuj w cyklu TDD: czerwony (najpierw test, który nie przechodzi) → zielony (najmniej kodu, przy którym test przechodzi) → refaktoryzacja.
+- Nazwy metod testowych: `metodaTestowana_przypadek_oczekiwanyRezultat`, np. `add_emptyDescription_returnsBlankAndTooShortErrors`. Konstruktor jako `constructor_`, testy scenariuszy konsoli jako `run_`.
+- Przed każdą zmianą (nowa lub istniejąca funkcjonalność) zapytaj, czy przeprowadzić ją w cyklu TDD: czerwony (najpierw test, który nie przechodzi) → zielony (najmniej kodu, przy którym test przechodzi) → refaktoryzacja, czy najpierw kod, a zaraz potem testy. Przy kolejności kod → testy nowe testy sprawdź próbą mutacyjną.
 - Prowadź jednym małym krokiem naraz. Kończ odpowiedź jednym konkretnym następnym krokiem.
 - Gdy to pomaga w nauce, zadawaj pytania naprowadzające zamiast podawać gotowe rozwiązanie.
+- Gdy pojawi się zagadnienie warte pogłębienia, którego nie zgłębiamy od razu, zaproponuj dopisanie go do `docs/learning-backlog.md`. Przy zamykaniu każdego etapu (PR) przypomnij o pozycjach ze statusem „do zgłębienia”, zwłaszcza tych związanych z bieżącą pracą.
+
+## Architektura
+
+Aplikacja konsolowa na Spring Boot 4.2 (Java 25, Vavr 1.1). Warstwy w pakiecie `com.grzegorzpanasiuk`:
+
+- `TodoApplication`: punkt startowy (`@SpringBootApplication`), bez logiki.
+- `TodoConfiguration`: beany, których nie tworzy skanowanie: `TaskRepository` (przez `TaskRepository.empty()`), `InputStream` i `PrintStream` konsoli.
+- `TaskConsole` (`CommandLineRunner`): interfejs. Czyta wejście, zamienia wyniki serwisu na komunikaty, wypisuje. Rozmawia tylko z `TaskService`.
+- `TaskService`: przypadki użycia (`add`, `findAll`, `delete`, `markAsDone`). Zwraca wyniki jako typy (`Either<List<DescriptionError>, Integer>`, `MarkResult`, `boolean`), nigdy gotowe teksty.
+- `TaskRepository`: magazyn w pamięci, bez reguł biznesowych.
+- `Task`: domena, reguły pojedynczego zadania (walidacja opisu, `markAsDone`).
+
+Zasady: interfejs → serwis → repozytorium, nigdy z pominięciem warstwy. Wejście od użytkownika jest przycinane (`trim`) raz, na granicy, w `TaskConsole`. Zależności tylko przez konstruktor.
+
+## Testy
+
+- `TaskConsoleTest` zawiera testy scenariuszy (`run_…`): wejście jako tekst, porównanie całego wyjścia konsoli. Pilnują zachowania widocznego dla użytkownika podczas refaktoryzacji.
+- `TodoApplicationTest` to test dymny: sprawdza, że Spring łączy wszystkie beany.
+- Testy jednostkowe tworzą obiekty przez `new`, bez Springa.
+- Gdy test powstaje po kodzie (przenoszenie istniejącego zachowania), sprawdź go próbą mutacyjną: celowo zepsuj kod, uruchom wszystkie testy, przywróć.
 
 ## Polecenia
 
 Wymagane są JDK 25 i Maven (projekt nie ma Maven Wrappera). Linter nie jest skonfigurowany.
 
 ```sh
-mvn test                                          # uruchamia wszystkie testy
-mvn test -Dtest='TaskTest'                        # uruchamia jedną klasę testową
-mvn test -Dtest='TaskTest#newTaskHasEmptyStatus'  # uruchamia jedną metodę testową
-mvn package                                       # buduje target/todo-1.0-SNAPSHOT.jar
-java -jar target/todo-1.0-SNAPSHOT.jar            # uruchamia aplikację (po mvn package)
+mvn test                                     # uruchamia wszystkie testy
+mvn -q test                                  # jak wyżej, ale pokazuje tylko błędy i czerwone testy
+mvn test -Dtest='TaskServiceTest'            # uruchamia jedną klasę testową
+mvn test -Dtest='TaskServiceTest#add_emptyDescription_returnsBlankAndTooShortErrors'  # uruchamia jedną metodę testową
+mvn spring-boot:run                          # uruchamia aplikację bez budowania jara
+mvn package                                  # buduje target/todo-1.0-SNAPSHOT.jar (wykonywalny jar Spring Boot z bibliotekami)
+java -jar target/todo-1.0-SNAPSHOT.jar       # uruchamia aplikację z jara (po mvn package)
 ```
+
+Plan migracji na Spring Boot i podjęte decyzje: `docs/spring-boot-console-plan.md`.
+
+## Gałęzie i PR
+
+- Trzy linie rozwoju: `main` (konsola bez Springa), `spring-boot-console` (faza 1), `spring-boot-web` (faza 2). Zmiany trafiają do nich tylko przez PR z gałęzi roboczej; mentorzy robią review.
+- PR scalamy przez „Create a merge commit” (bez squash).
+- Każdy commit musi się budować i przechodzić testy. Przed commitem: `mvn -q test` i `git diff`.
+- `git push --force-with-lease` tylko na gałęziach bez otwartego PR.
+- Brak `gh` CLI: opisy PR przygotowuje się jako tekst do wklejenia.
 
 ## Commity
 
-Stosuj [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `test:`, `refactor:`, `build:`, `chore:`. Opis pisz po angielsku, w trybie rozkazującym, np. `test: add unit tests for Task status`. Jeden commit to jedna logiczna zmiana.
+Stosuj [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `test:`, `refactor:`, `build:`, `docs:`, `chore:`. Opis pisz po angielsku, w trybie rozkazującym, np. `test: add unit tests for Task status`. Jeden commit to jedna logiczna zmiana.

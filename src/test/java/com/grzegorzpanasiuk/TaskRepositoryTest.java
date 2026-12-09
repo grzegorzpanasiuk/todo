@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class TaskRepositoryTest {
 
     @Test
-    public void newTaskRepositoryIsEmpty() {
+    public void findAll_newRepository_returnsEmptyList() {
         TaskRepository taskRepository = TaskRepository.empty();
 
         List<Task> tasks = taskRepository.findAll();
@@ -19,7 +19,7 @@ public class TaskRepositoryTest {
     }
 
     @Test
-    public void addedTaskIsReturnedByFindAll() {
+    public void add_description_taskIsReturnedByFindAll() {
         TaskRepository taskRepository = TaskRepository.empty();
         String description = "Learn Java";
 
@@ -31,7 +31,7 @@ public class TaskRepositoryTest {
     }
 
     @Test
-    public void addReturnsIdOfAddedTask() {
+    public void add_description_returnsIdOfAddedTask() {
         TaskRepository taskRepository = TaskRepository.empty();
 
         int id = taskRepository.add("Learn TDD");
@@ -40,7 +40,7 @@ public class TaskRepositoryTest {
     }
 
     @Test
-    public void tasksReturnedByFindAllCannotBeModified() {
+    public void findAll_modificationAttempt_throwsUnsupportedOperationException() {
         TaskRepository taskRepository = TaskRepository.empty();
         taskRepository.add("Task 1");
 
@@ -50,7 +50,7 @@ public class TaskRepositoryTest {
     }
 
     @Test
-    public void deletedTaskIsNotReturnedByFindAll() {
+    public void deleteById_existingTask_removesTask() {
         TaskRepository taskRepository = TaskRepository.empty();
         int id = taskRepository.add("Task 1");
 
@@ -60,7 +60,7 @@ public class TaskRepositoryTest {
     }
 
     @Test
-    public void deletingExistingTaskReturnsTrue() {
+    public void deleteById_existingTask_returnsTrue() {
         TaskRepository taskRepository = TaskRepository.empty();
         int id = taskRepository.add("Task 2");
 
@@ -70,7 +70,7 @@ public class TaskRepositoryTest {
     }
 
     @Test
-    public void deletingNonExistentTaskReturnsFalse() {
+    public void deleteById_nonExistentTask_returnsFalse() {
         TaskRepository taskRepository = TaskRepository.empty();
 
         boolean deleted = taskRepository.deleteById(1);
@@ -79,7 +79,7 @@ public class TaskRepositoryTest {
     }
 
     @Test
-    public void findByIdReturnsTaskWithGivenIdAmongMany() {
+    public void findById_idAmongManyTasks_returnsMatchingTask() {
         TaskRepository taskRepository = TaskRepository.empty();
         String secondDescription = "Task 2";
         taskRepository.add("Task 1");
@@ -91,7 +91,7 @@ public class TaskRepositoryTest {
     }
 
     @Test
-    public void findByIdReturnsEmptyWhenTaskDoesNotExist() {
+    public void findById_nonExistentId_returnsEmpty() {
         TaskRepository taskRepository = TaskRepository.empty();
         int existingId = taskRepository.add("Task 1");
         int missingId = existingId + 1;
@@ -102,7 +102,7 @@ public class TaskRepositoryTest {
     }
 
     @Test
-    public void eachTaskRepositoryNumbersTasksFromOne() {
+    public void add_separateRepositories_eachNumbersTasksFromOne() {
         TaskRepository firstRepository = TaskRepository.empty();
         firstRepository.add("Task 1");
         TaskRepository secondRepository = TaskRepository.empty();

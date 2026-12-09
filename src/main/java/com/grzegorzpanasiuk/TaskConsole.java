@@ -1,10 +1,11 @@
 package com.grzegorzpanasiuk;
 
+import io.vavr.control.Either;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
-import java.util.ArrayList;
+import java.io.PrintStream;
 import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
@@ -18,36 +19,37 @@ public class TaskConsole implements CommandLineRunner {
                     + " | Description: %-" + DESCRIPTION_COLUMN_WIDTH + "." + DESCRIPTION_COLUMN_WIDTH + "s"
                     + " | Status: %-3.3s";
 
-    private final TaskRepository taskRepository;
-    private final InputStream input;
+    private final TaskService taskService;
+    private final Scanner scanner;
+    private final PrintStream output;
 
-    public TaskConsole(TaskRepository taskRepository, InputStream input) {
-        this.taskRepository = taskRepository;
-        this.input = input;
+    public TaskConsole(TaskService taskService, InputStream input, PrintStream output) {
+        this.taskService = taskService;
+        this.scanner = new Scanner(input);
+        this.output = output;
     }
 
     @Override
     public void run(String... args) {
-        Scanner scanner = new Scanner(input);
         Command command;
 
         do {
-            System.out.println("Enter the command (type HELP for a list of allowed commands)");
-            command = readTrimmedLine(scanner).map(Command::fromText).orElse(Command.EXIT);
+            output.println("Enter the command (type HELP for a list of allowed commands)");
+            command = readTrimmedLine().map(Command::fromText).orElse(Command.EXIT);
             switch (command) {
                 case ADD:
                     displayMessage("Description (" + Task.MIN_DESCRIPTION_LENGTH
                             + "-" + Task.MAX_DESCRIPTION_LENGTH + " characters): ", false);
-                    Optional<String> description = readTrimmedLine(scanner);
+                    Optional<String> description = readTrimmedLine();
                     if (description.isEmpty()) {
                         command = Command.EXIT;
                         break;
                     }
-                    addTaskAndReport(description.orElseThrow(), taskRepository);
+                    addTaskAndReport(description.orElseThrow());
                     break;
                 case DELETE:
                     displayMessage("Delete task with number: ", false);
-                    Optional<String> taskToDelete = readTrimmedLine(scanner);
+                    Optional<String> taskToDelete = readTrimmedLine();
                     if (taskToDelete.isEmpty()) {
                         command = Command.EXIT;
                         break;
@@ -59,7 +61,7 @@ public class TaskConsole implements CommandLineRunner {
                         displayMessage("You didn't enter a number!", true);
                         break;
                     }
-                    boolean deleted = taskRepository.deleteById(taskNumberToBeDeleted);
+                    boolean deleted = taskService.delete(taskNumberToBeDeleted);
                     if (deleted) {
                         displayMessage("Task with number " + taskNumberToBeDeleted + " was deleted.", true);
                     } else {
@@ -70,7 +72,7 @@ public class TaskConsole implements CommandLineRunner {
                     displayMessage("Commands: " + Command.allowedCommands(), true);
                     break;
                 case LIST:
-                    List<Task> allTasks = taskRepository.findAll();
+                    List<Task> allTasks = taskService.findAll();
                     if (allTasks.isEmpty()) {
                         displayMessage("Task list is empty.", true);
                         break;
@@ -79,7 +81,7 @@ public class TaskConsole implements CommandLineRunner {
                     break;
                 case MARK:
                     displayMessage("Mark given task as done, enter task number: ", false);
-                    Optional<String> taskToMarkAsDone = readTrimmedLine(scanner);
+                    Optional<String> taskToMarkAsDone = readTrimmedLine();
                     if (taskToMarkAsDone.isEmpty()) {
                         command = Command.EXIT;
                         break;
@@ -92,18 +94,16 @@ public class TaskConsole implements CommandLineRunner {
                         break;
                     }
 
-                    Optional<Task> found = taskRepository.findById(taskNumberToBeMarked);
-                    found.ifPresentOrElse(
-                            task -> {
-                                boolean marked = task.markAsDone();
-                                if (marked) {
-                                    displayMessage("Task with number " + task.getId() + " was marked as done.", true);
-                                } else {
-                                    displayMessage("Task with number " + task.getId() + " was already marked as done!", true);
-                                }
-                            },
-                            () -> displayMessage("Task with number " + taskNumberToBeMarked + " does not exist!", true)
-                    );
+                    MarkResult result = taskService.markAsDone(taskNumberToBeMarked);
+                    String message = switch (result) {
+                        case MARKED ->
+                                "Task with number " + taskNumberToBeMarked + " was marked as done.";
+                        case ALREADY_DONE ->
+                                "Task with number " + taskNumberToBeMarked + " was already marked as done!";
+                        case NOT_FOUND ->
+                                "Task with number " + taskNumberToBeMarked + " does not exist!";
+                    };
+                    displayMessage(message, true);
                     break;
                 case UNKNOWN:
                     displayMessage("Invalid command, allowed commands are: " + Command.allowedCommands(), true);
@@ -121,59 +121,44 @@ public class TaskConsole implements CommandLineRunner {
      *         or an empty {@code Optional} when the input has ended,
      *         e.g. the user pressed Ctrl+D or piped input ran out
      */
-    static Optional<String> readTrimmedLine(Scanner scanner) {
+    private Optional<String> readTrimmedLine() {
         if (!scanner.hasNextLine()) {
             return Optional.empty();
         }
         return Optional.of(scanner.nextLine().trim());
     }
 
-    private static void displayMessage(String message, boolean addNewLine) {
+    private void displayMessage(String message, boolean addNewLine) {
         if (addNewLine) message += "\n";
-        System.out.print(message);
+        output.print(message);
     }
 
-    private static void addTaskAndReport(String description, TaskRepository taskRepository) {
-        List<String> errors = addTask(description, taskRepository);
-        if (!errors.isEmpty()) {
-            for (String error : errors) {
-                displayMessage(error, true);
+    private void addTaskAndReport(String description) {
+        Either<List<DescriptionError>, Integer> result = taskService.add(description);
+        if (result.isLeft()) {
+            for (DescriptionError error : result.getLeft()) {
+                displayMessage(toMessage(error), true);
             }
             return;
         }
         displayMessage("New task added.", true);
-        printAllTasks(taskRepository.findAll());
+        printAllTasks(taskService.findAll());
     }
 
-    static List<String> addTask(String description, TaskRepository taskRepository) {
-        List<String> errors = findDescriptionErrors(description);
-        if (errors.isEmpty()) {
-            taskRepository.add(description);
-        }
-        return errors;
+    private static String toMessage(DescriptionError error) {
+        return switch (error) {
+            case BLANK ->
+                    "Description cannot be empty!";
+            case TOO_SHORT ->
+                    "Description cannot be shorter than " + Task.MIN_DESCRIPTION_LENGTH + " characters!";
+            case TOO_LONG ->
+                    "Description cannot be longer than " + Task.MAX_DESCRIPTION_LENGTH + " characters!";
+        };
     }
 
-    static List<String> findDescriptionErrors(String description) {
-        List<String> errors = new ArrayList<>();
-        if (Task.isDescriptionBlank(description)) {
-            errors.add("Description cannot be empty!");
-        }
-        if (Task.isDescriptionTooShort(description)) {
-            errors.add("Description cannot be shorter than "
-                    + Task.MIN_DESCRIPTION_LENGTH
-                    + " characters!");
-        }
-        if (Task.isDescriptionTooLong(description)) {
-            errors.add("Description cannot be longer than "
-                    + Task.MAX_DESCRIPTION_LENGTH
-                    + " characters!");
-        }
-        return errors;
-    }
-
-    private static void printAllTasks(List<Task> tasks) {
+    private void printAllTasks(List<Task> tasks) {
         for (Task task : tasks) {
-            System.out.println(formatTask(task));
+            output.println(formatTask(task));
         }
     }
 

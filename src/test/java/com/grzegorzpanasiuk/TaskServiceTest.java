@@ -1,0 +1,114 @@
+package com.grzegorzpanasiuk;
+
+import io.vavr.control.Either;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class TaskServiceTest {
+
+    private final TaskService taskService = new TaskService(TaskRepository.empty());
+
+    @Test
+    public void add_emptyDescription_returnsBlankAndTooShortErrors() {
+        List<DescriptionError> errors = taskService.add("").getLeft();
+
+        assertEquals(List.of(DescriptionError.BLANK, DescriptionError.TOO_SHORT), errors);
+    }
+
+    @Test
+    public void add_tooShortDescription_returnsOnlyTooShortError() {
+        String tooShort = "a".repeat(Task.MIN_DESCRIPTION_LENGTH - 1);
+
+        List<DescriptionError> errors = taskService.add(tooShort).getLeft();
+
+        assertEquals(List.of(DescriptionError.TOO_SHORT), errors);
+    }
+
+    @Test
+    public void add_tooLongDescription_returnsOnlyTooLongError() {
+        String tooLong = "a".repeat(Task.MAX_DESCRIPTION_LENGTH + 1);
+
+        List<DescriptionError> errors = taskService.add(tooLong).getLeft();
+
+        assertEquals(List.of(DescriptionError.TOO_LONG), errors);
+    }
+
+    @Test
+    public void add_emptyDescription_doesNotStoreTask() {
+        taskService.add("");
+
+        assertTrue(taskService.findAll().isEmpty());
+    }
+
+    @Test
+    public void add_validDescription_storesTaskAndReturnsItsId() {
+        String description = "Learn Java";
+
+        Either<List<DescriptionError>, Integer> result = taskService.add(description);
+
+        assertTrue(result.isRight());
+        Task storedTask = taskService.findAll().getFirst();
+        assertEquals(storedTask.getId(), result.get());
+        assertEquals(description, storedTask.getDescription());
+    }
+
+    @Test
+    public void findAll_afterAdd_returnsAddedTask() {
+        String description = "Learn Java";
+        taskService.add(description);
+
+        List<Task> tasks = taskService.findAll();
+
+        assertEquals(1, tasks.size());
+        assertEquals(description, tasks.getFirst().getDescription());
+    }
+
+    @Test
+    public void delete_existingTask_removesItAndReturnsTrue() {
+        int id = taskService.add("Learn Java").get();
+
+        boolean deleted = taskService.delete(id);
+
+        assertTrue(deleted);
+        assertTrue(taskService.findAll().isEmpty());
+    }
+
+    @Test
+    public void delete_nonExistentTask_returnsFalse() {
+        boolean deleted = taskService.delete(1);
+
+        assertFalse(deleted);
+    }
+
+    @Test
+    public void markAsDone_notDoneTask_marksItAndReturnsMarked() {
+        int id = taskService.add("Learn Java").get();
+
+        MarkResult markResult = taskService.markAsDone(id);
+
+        assertSame(MarkResult.MARKED, markResult);
+        assertTrue(taskService.findAll().getFirst().isDone());
+    }
+
+    @Test
+    public void markAsDone_alreadyDoneTask_returnsAlreadyDone() {
+        int id = taskService.add("Learn Java").get();
+        taskService.markAsDone(id);
+
+        MarkResult markResult = taskService.markAsDone(id);
+
+        assertSame(MarkResult.ALREADY_DONE, markResult);
+    }
+
+    @Test
+    public void markAsDone_nonExistentTask_returnsNotFound() {
+        int id = taskService.add("Learn Java").get();
+
+        MarkResult markResult = taskService.markAsDone(id + 1);
+
+        assertSame(MarkResult.NOT_FOUND, markResult);
+    }
+}

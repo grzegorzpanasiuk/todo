@@ -6,12 +6,17 @@ import org.springframework.test.context.bean.override.convention.TestBean;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.PrintStream;
 
 @SpringBootTest
 public class TodoApplicationTest {
 
     @TestBean
     InputStream consoleInput;
+
+    @TestBean
+    PrintStream consoleOutput;
 
     static InputStream consoleInput() {
         return new ByteArrayInputStream("""
@@ -22,7 +27,11 @@ public class TodoApplicationTest {
                 """.getBytes());
     }
 
+    static PrintStream consoleOutput() {
+        return new PrintStream(OutputStream.nullOutputStream());
+    }
+
     @Test
-    void applicationRunsConsoleScenarioWithoutErrors() {
+    void application_addAndListScenario_runsWithoutErrors() {
     }
 }
