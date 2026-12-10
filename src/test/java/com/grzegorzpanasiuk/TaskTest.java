@@ -4,6 +4,8 @@ import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 @TestMethodOrder(MethodOrderer.Random.class)
@@ -42,6 +44,49 @@ public class TaskTest {
         boolean marked = task.markAsDone();
 
         assertFalse(marked);
+    }
+
+    @Test
+    public void getCategory_newTask_returnsEmpty() {
+        Task newTask = new Task(1, "This is description");
+
+        assertEquals(Optional.empty(), newTask.getCategory());
+    }
+
+    @Test
+    public void assignCategory_newTask_setsCategory() {
+        Task newTask = new Task(1, "This is description");
+
+        newTask.assignCategory(Category.WORK);
+
+        assertEquals(Optional.of(Category.WORK), newTask.getCategory());
+    }
+
+    @Test
+    public void assignCategory_taskWithCategory_replacesCategory() {
+        Task task = new Task(1, "This is description");
+        task.assignCategory(Category.WORK);
+
+        task.assignCategory(Category.SHOPPING);
+
+        assertEquals(Optional.of(Category.SHOPPING), task.getCategory());
+    }
+
+    @Test
+    public void assignCategory_nullCategory_throwsNullPointerException() {
+        Task task = new Task(1, "This is description");
+
+        assertThrows(NullPointerException.class, () -> task.assignCategory(null));
+    }
+
+    @Test
+    public void assignCategory_nullCategory_keepsCurrentCategory() {
+        Task task = new Task(1, "This is description");
+        task.assignCategory(Category.WORK);
+
+        assertThrows(NullPointerException.class, () -> task.assignCategory(null));
+
+        assertEquals(Optional.of(Category.WORK), task.getCategory());
     }
 
     @Test

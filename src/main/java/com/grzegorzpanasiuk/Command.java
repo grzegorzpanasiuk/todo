@@ -5,6 +5,7 @@ import java.util.List;
 
 public enum Command {
     ADD,
+    CATEGORIZE,
     DELETE,
     EXIT,
     HELP,
