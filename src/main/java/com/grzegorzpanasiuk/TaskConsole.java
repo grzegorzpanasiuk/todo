@@ -17,7 +17,8 @@ public class TaskConsole implements CommandLineRunner {
     private static final String TASK_ROW_FORMAT =
             "Task: %03d"
                     + " | Description: %-" + DESCRIPTION_COLUMN_WIDTH + "." + DESCRIPTION_COLUMN_WIDTH + "s"
-                    + " | Status: %-3.3s";
+                    + " | Status: %-3.3s"
+                    + " | Category: %s";
 
     private final TaskService taskService;
     private final Scanner scanner;
@@ -199,10 +200,14 @@ public class TaskConsole implements CommandLineRunner {
     }
 
     private static String formatTask(Task task) {
-        return String.format(TASK_ROW_FORMAT, task.getId(), task.getDescription(), formatStatus(task));
+        return String.format(TASK_ROW_FORMAT, task.getId(), task.getDescription(), formatStatus(task), formatCategory(task));
     }
 
     private static String formatStatus(Task task) {
         return task.isDone() ? "[x]" : "[]";
+    }
+
+    private static String formatCategory(Task task) {
+        return task.getCategory().map(Category::name).orElse("-");
     }
 }

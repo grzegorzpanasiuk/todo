@@ -41,9 +41,9 @@ public class TaskConsoleTest {
                 Task list is empty.
                 Enter the command (type HELP for a list of allowed commands)
                 Description (3-45 characters): New task added.
-                Task: 001 | Description: Learn Java                                    | Status: []\s
+                Task: 001 | Description: Learn Java                                    | Status: []  | Category: -
                 Enter the command (type HELP for a list of allowed commands)
-                Task: 001 | Description: Learn Java                                    | Status: []\s
+                Task: 001 | Description: Learn Java                                    | Status: []  | Category: -
                 Enter the command (type HELP for a list of allowed commands)
                 Goodbye!
                 """, output);
@@ -85,6 +85,7 @@ public class TaskConsoleTest {
                 CATEGORIZE
                 1
                 STUDY
+                LIST
                 CATEGORIZE
                 2
                 WORK
@@ -99,6 +100,8 @@ public class TaskConsoleTest {
         assertLinesMatch(List.of(
                 ">> adding a task >>",
                 CATEGORIZE_PROMPT + CATEGORY_PROMPT + "Task with number 1 was assigned to category STUDY.",
+                COMMAND_PROMPT,
+                "Task: 001 .* \\| Category: STUDY",
                 COMMAND_PROMPT,
                 CATEGORIZE_PROMPT + CATEGORY_PROMPT + "Task with number 2 does not exist!",
                 COMMAND_PROMPT,
@@ -136,7 +139,7 @@ public class TaskConsoleTest {
                 COMMAND_PROMPT,
                 MARK_PROMPT + NOT_A_NUMBER,
                 COMMAND_PROMPT,
-                "Task: 001 .*\\| Status: \\[x\\]",
+                "Task: 001 .*\\| Status: \\[x\\].*",
                 ">> exit >>"
         ), output.lines().toList());
     }
