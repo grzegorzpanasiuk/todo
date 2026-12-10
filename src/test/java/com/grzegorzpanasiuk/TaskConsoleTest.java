@@ -14,6 +14,8 @@ public class TaskConsoleTest {
 
     private static final String COMMAND_PROMPT = "Enter the command (type HELP for a list of allowed commands)";
     private static final String ADD_PROMPT = "Description (3-45 characters): ";
+    private static final String CATEGORIZE_PROMPT = "Assign category to task, enter task number: ";
+    private static final String CATEGORY_PROMPT = "Category [WORK, HOME, STUDY, HEALTH, SHOPPING]: ";
     private static final String MARK_PROMPT = "Mark given task as done, enter task number: ";
     private static final String DELETE_PROMPT = "Delete task with number: ";
     private static final String NOT_A_NUMBER = "You didn't enter a number!";
@@ -72,6 +74,38 @@ public class TaskConsoleTest {
                 ADD_PROMPT + "Description cannot be longer than 45 characters!",
                 COMMAND_PROMPT,
                 GOODBYE
+        ), output.lines().toList());
+    }
+
+    @Test
+    public void run_categorizeCommand_printsMessageForEveryOutcome() {
+        String output = runConsole("""
+                ADD
+                Learn Java
+                CATEGORIZE
+                1
+                STUDY
+                CATEGORIZE
+                2
+                WORK
+                CATEGORIZE
+                abc
+                CATEGORIZE
+                1
+                OTHER
+                EXIT
+                """);
+
+        assertLinesMatch(List.of(
+                ">> adding a task >>",
+                CATEGORIZE_PROMPT + CATEGORY_PROMPT + "Task with number 1 was assigned to category STUDY.",
+                COMMAND_PROMPT,
+                CATEGORIZE_PROMPT + CATEGORY_PROMPT + "Task with number 2 does not exist!",
+                COMMAND_PROMPT,
+                CATEGORIZE_PROMPT + NOT_A_NUMBER,
+                COMMAND_PROMPT,
+                CATEGORIZE_PROMPT + CATEGORY_PROMPT + "Unknown category, allowed categories are: [WORK, HOME, STUDY, HEALTH, SHOPPING]",
+                ">> exit >>"
         ), output.lines().toList());
     }
 
@@ -148,11 +182,11 @@ public class TaskConsoleTest {
 
         assertLinesMatch(List.of(
                 COMMAND_PROMPT,
-                "Commands: [ADD, DELETE, EXIT, HELP, LIST, MARK]",
+                "Commands: [ADD, CATEGORIZE, DELETE, EXIT, HELP, LIST, MARK]",
                 COMMAND_PROMPT,
-                "Invalid command, allowed commands are: [ADD, DELETE, EXIT, HELP, LIST, MARK]",
+                "Invalid command, allowed commands are: [ADD, CATEGORIZE, DELETE, EXIT, HELP, LIST, MARK]",
                 COMMAND_PROMPT,
-                "Invalid command, allowed commands are: [ADD, DELETE, EXIT, HELP, LIST, MARK]",
+                "Invalid command, allowed commands are: [ADD, CATEGORIZE, DELETE, EXIT, HELP, LIST, MARK]",
                 COMMAND_PROMPT,
                 GOODBYE
         ), output.lines().toList());

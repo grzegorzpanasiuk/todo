@@ -47,6 +47,42 @@ public class TaskConsole implements CommandLineRunner {
                     }
                     addTaskAndReport(description.orElseThrow());
                     break;
+                case CATEGORIZE:
+                    displayMessage("Assign category to task, enter task number: ", false);
+                    Optional<String> taskToCategorize = readTrimmedLine();
+                    if (taskToCategorize.isEmpty()) {
+                        command = Command.EXIT;
+                        break;
+                    }
+                    int taskNumberToBeCategorized;
+                    try {
+                        taskNumberToBeCategorized = Integer.parseInt(taskToCategorize.orElseThrow());
+                    } catch (NumberFormatException e) {
+                        displayMessage("You didn't enter a number!", true);
+                        break;
+                    }
+                    displayMessage("Category " + List.of(Category.values()) + ": ", false);
+                    Optional<String> categoryText = readTrimmedLine();
+                    if (categoryText.isEmpty()) {
+                        command = Command.EXIT;
+                        break;
+                    }
+                    Optional<Category> parsedCategory = Category.fromText(categoryText.orElseThrow());
+                    if (parsedCategory.isEmpty()) {
+                        displayMessage("Unknown category, allowed categories are: " +
+                                List.of(Category.values()), true);
+                        break;
+                    }
+                    Category category = parsedCategory.orElseThrow();
+                    boolean categoryAssigned = taskService.assignCategory(taskNumberToBeCategorized, category);
+                    if (categoryAssigned) {
+                        displayMessage("Task with number " + taskNumberToBeCategorized +
+                                " was assigned to category " + category + ".", true);
+                    } else {
+                        displayMessage("Task with number " + taskNumberToBeCategorized +
+                                " does not exist!", true);
+                    }
+                    break;
                 case DELETE:
                     displayMessage("Delete task with number: ", false);
                     Optional<String> taskToDelete = readTrimmedLine();
