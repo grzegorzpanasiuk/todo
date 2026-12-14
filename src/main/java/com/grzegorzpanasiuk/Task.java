@@ -1,5 +1,8 @@
 package com.grzegorzpanasiuk;
 
+import java.util.Objects;
+import java.util.Optional;
+
 public class Task {
     static final int MIN_DESCRIPTION_LENGTH = 3;
     static final int MAX_DESCRIPTION_LENGTH = 45;
@@ -7,6 +10,7 @@ public class Task {
     private final int id;
     private final String description;
     private boolean done;
+    private Category category;
 
     public Task(int id, String description) {
         if (!isValidDescription(description)) {
@@ -28,12 +32,21 @@ public class Task {
         return done;
     }
 
+    public Optional<Category> getCategory() {
+        return Optional.ofNullable(category);
+    }
+
     public boolean markAsDone() {
         if (isDone()) {
             return false;
         }
         this.done = true;
         return true;
+    }
+
+    public void assignCategory(Category category) {
+        Objects.requireNonNull(category);
+        this.category = category;
     }
 
     public static boolean isValidDescription(String description) {

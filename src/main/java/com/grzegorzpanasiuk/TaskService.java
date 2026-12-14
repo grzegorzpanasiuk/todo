@@ -39,6 +39,15 @@ public class TaskService {
         return found.orElseThrow().markAsDone() ? MarkResult.MARKED : MarkResult.ALREADY_DONE;
     }
 
+    boolean assignCategory(int id, Category category) {
+        Optional<Task> found = taskRepository.findById(id);
+        if (found.isEmpty()) {
+            return false;
+        }
+        found.orElseThrow().assignCategory(category);
+        return true;
+    }
+
     private static List<DescriptionError> findDescriptionErrors(String description) {
         List<DescriptionError> errors = new ArrayList<>();
         if (Task.isDescriptionBlank(description)) {

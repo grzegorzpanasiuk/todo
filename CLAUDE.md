@@ -29,9 +29,9 @@ Aplikacja konsolowa na Spring Boot 4.2 (Java 25, Vavr 1.1). Warstwy w pakiecie `
 - `TodoApplication`: punkt startowy (`@SpringBootApplication`), bez logiki.
 - `TodoConfiguration`: beany, których nie tworzy skanowanie: `TaskRepository` (przez `TaskRepository.empty()`), `InputStream` i `PrintStream` konsoli.
 - `TaskConsole` (`CommandLineRunner`): interfejs. Czyta wejście, zamienia wyniki serwisu na komunikaty, wypisuje. Rozmawia tylko z `TaskService`.
-- `TaskService`: przypadki użycia (`add`, `findAll`, `delete`, `markAsDone`). Zwraca wyniki jako typy (`Either<List<DescriptionError>, Integer>`, `MarkResult`, `boolean`), nigdy gotowe teksty.
+- `TaskService`: przypadki użycia (`add`, `findAll`, `delete`, `markAsDone`, `assignCategory`). Zwraca wyniki jako typy (`Either<List<DescriptionError>, Integer>`, `MarkResult`, `boolean`), nigdy gotowe teksty.
 - `TaskRepository`: magazyn w pamięci, bez reguł biznesowych.
-- `Task`: domena, reguły pojedynczego zadania (walidacja opisu, `markAsDone`).
+- `Task`: domena, reguły pojedynczego zadania (walidacja opisu, `markAsDone`, kategoria: można ją zmienić, ale nie można jej odpiąć).
 
 Zasady: interfejs → serwis → repozytorium, nigdy z pominięciem warstwy. Wejście od użytkownika jest przycinane (`trim`) raz, na granicy, w `TaskConsole`. Zależności tylko przez konstruktor.
 

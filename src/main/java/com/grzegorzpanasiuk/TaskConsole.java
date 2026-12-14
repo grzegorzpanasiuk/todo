@@ -17,7 +17,8 @@ public class TaskConsole implements CommandLineRunner {
     private static final String TASK_ROW_FORMAT =
             "Task: %03d"
                     + " | Description: %-" + DESCRIPTION_COLUMN_WIDTH + "." + DESCRIPTION_COLUMN_WIDTH + "s"
-                    + " | Status: %-3.3s";
+                    + " | Status: %-3.3s"
+                    + " | Category: %s";
 
     private final TaskService taskService;
     private final Scanner scanner;
@@ -46,6 +47,42 @@ public class TaskConsole implements CommandLineRunner {
                         break;
                     }
                     addTaskAndReport(description.orElseThrow());
+                    break;
+                case CATEGORIZE:
+                    displayMessage("Assign category to task, enter task number: ", false);
+                    Optional<String> taskToCategorize = readTrimmedLine();
+                    if (taskToCategorize.isEmpty()) {
+                        command = Command.EXIT;
+                        break;
+                    }
+                    int taskNumberToBeCategorized;
+                    try {
+                        taskNumberToBeCategorized = Integer.parseInt(taskToCategorize.orElseThrow());
+                    } catch (NumberFormatException e) {
+                        displayMessage("You didn't enter a number!", true);
+                        break;
+                    }
+                    displayMessage("Category " + List.of(Category.values()) + ": ", false);
+                    Optional<String> categoryText = readTrimmedLine();
+                    if (categoryText.isEmpty()) {
+                        command = Command.EXIT;
+                        break;
+                    }
+                    Optional<Category> parsedCategory = Category.fromText(categoryText.orElseThrow());
+                    if (parsedCategory.isEmpty()) {
+                        displayMessage("Unknown category, allowed categories are: " +
+                                List.of(Category.values()), true);
+                        break;
+                    }
+                    Category category = parsedCategory.orElseThrow();
+                    boolean categoryAssigned = taskService.assignCategory(taskNumberToBeCategorized, category);
+                    if (categoryAssigned) {
+                        displayMessage("Task with number " + taskNumberToBeCategorized +
+                                " was assigned to category " + category + ".", true);
+                    } else {
+                        displayMessage("Task with number " + taskNumberToBeCategorized +
+                                " does not exist!", true);
+                    }
                     break;
                 case DELETE:
                     displayMessage("Delete task with number: ", false);
@@ -163,10 +200,14 @@ public class TaskConsole implements CommandLineRunner {
     }
 
     private static String formatTask(Task task) {
-        return String.format(TASK_ROW_FORMAT, task.getId(), task.getDescription(), formatStatus(task));
+        return String.format(TASK_ROW_FORMAT, task.getId(), task.getDescription(), formatStatus(task), formatCategory(task));
     }
 
     private static String formatStatus(Task task) {
         return task.isDone() ? "[x]" : "[]";
+    }
+
+    private static String formatCategory(Task task) {
+        return task.getCategory().map(Category::name).orElse("-");
     }
 }
