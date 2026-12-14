@@ -4,7 +4,7 @@ Ten plik zawiera wskazówki dla Claude Code dotyczące pracy w tym repozytorium.
 
 ## Cel projektu
 
-Właściciel uczy się na tym projekcie Javy, programowania obiektowego i dobrych praktyk pisania kodu, ze szczególnym naciskiem na testy jednostkowe i refaktoryzację. Od fazy 1 migracji uczy się też frameworka Spring Boot (kontener, beany, wstrzykiwanie zależności, a w fazie 2 aplikacja www).
+Właściciel uczy się na tym projekcie Javy, programowania obiektowego i dobrych praktyk pisania kodu, ze szczególnym naciskiem na testy jednostkowe i refaktoryzację. Od fazy 1 migracji uczy się też frameworka Spring Boot (kontener, beany, wstrzykiwanie zależności, a w fazie 2 REST API).
 
 ## Zasady pracy
 
@@ -57,10 +57,12 @@ java -jar target/todo-1.0-SNAPSHOT.jar       # uruchamia aplikację z jara (po m
 ```
 
 Plan migracji na Spring Boot i podjęte decyzje: `docs/spring-boot-console-plan.md`.
+Plan pierwszego endpointu REST API: `docs/rest-api-plan.md`.
 
 ## Gałęzie i PR
 
-- Trzy linie rozwoju: `main` (konsola bez Springa), `spring-boot-console` (faza 1), `spring-boot-web` (faza 2). Zmiany trafiają do nich tylko przez PR z gałęzi roboczej; mentorzy robią review.
+- Jedna linia rozwoju: `main` (aplikacja na Spring Boot). Zmiany trafiają do niej tylko przez PR z krótkiej gałęzi roboczej; mentorzy robią review.
+- Wersja konsoli bez Springa jest zachowana pod tagiem `console-without-spring`.
 - PR scalamy przez „Create a merge commit” (bez squash).
 - Każdy commit musi się budować i przechodzić testy. Przed commitem: `mvn -q test` i `git diff`.
 - `git push --force-with-lease` tylko na gałęziach bez otwartego PR.
