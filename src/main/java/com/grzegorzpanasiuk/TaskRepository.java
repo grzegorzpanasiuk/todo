@@ -5,15 +5,15 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-public class TaskList {
+public class TaskRepository {
     private final List<Task> tasks = new ArrayList<>();
     private int nextId = 1;
 
-    private TaskList() {
+    private TaskRepository() {
     }
 
-    public static TaskList empty() {
-        return new TaskList();
+    public static TaskRepository empty() {
+        return new TaskRepository();
     }
 
     public List<Task> findAll() {
