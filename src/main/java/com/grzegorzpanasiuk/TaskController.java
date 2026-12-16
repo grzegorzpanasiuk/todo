@@ -14,7 +14,18 @@ class TaskController {
     }
 
     @GetMapping("/tasks")
-    List<Task> getTasks() {
-        return taskService.findAll();
+    List<TaskResponse> getTasks() {
+        return taskService.findAll()
+                .stream()
+                .map(TaskController::toResponse)
+                .toList();
+    }
+
+    private static TaskResponse toResponse(Task task) {
+        return new TaskResponse(
+                task.getId(),
+                task.getDescription(),
+                task.isDone(),
+                task.getCategory().orElse(null));
     }
 }
