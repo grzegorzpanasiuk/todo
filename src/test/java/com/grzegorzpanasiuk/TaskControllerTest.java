@@ -40,4 +40,16 @@ class TaskControllerTest {
                 .andExpect(jsonPath("$[0].done").value(false))
                 .andExpect(jsonPath("$[0].category").value(nullValue()));
     }
+
+    @Test
+    void getTasks_doneTaskWithCategory_returnsDoneAndCategory() throws Exception {
+        taskService.add("Learn Java");
+        taskService.markAsDone(1);
+        taskService.assignCategory(1, Category.WORK);
+
+        mockMvc.perform(get("/tasks"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].done").value(true))
+                .andExpect(jsonPath("$[0].category").value("WORK"));
+    }
 }
