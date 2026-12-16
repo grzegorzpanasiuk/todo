@@ -13,12 +13,12 @@ public class TodoConfiguration {
         return TaskRepository.empty();
     }
 
-    @Bean
+    @Bean(destroyMethod = "")
     InputStream consoleInput() {
         return System.in;
     }
 
-    @Bean
+    @Bean(destroyMethod = "")
     PrintStream consoleOutput() {
         return System.out;
     }
