@@ -1,6 +1,7 @@
 # Plan: pierwszy endpoint REST API (`GET /tasks`)
 
 Data: 2026-12-13
+Aktualizacja: 2026-12-16 (plan dopasowany do realizacji)
 
 ## Cel
 
@@ -20,7 +21,7 @@ zwraca zadania dodane wcześniej w konsoli (`ADD`):
 HTTP/1.1 200
 Content-Type: application/json
 
-[{"id":1,"description":"Learn Java","done":false}]
+[{"id":1,"description":"Learn Java","done":false,"category":null}]
 ```
 
 Konsola i serwer działają razem w jednym procesie i korzystają z tego samego beana `TaskService`. To pokazuje sens warstw z fazy 1: dochodzi nowy interfejs, a serwis, repozytorium i domena się nie zmieniają.
@@ -39,10 +40,12 @@ Konsola i serwer działają razem w jednym procesie i korzystają z tego samego 
 | Adres | `GET /tasks` | W adresie rzeczownik (zasób), czasownikiem jest metoda HTTP. |
 | Odpowiedź | `200 OK` i tablica JSON | Najprostszy kształt. Nikt jeszcze nie korzysta z API, więc późniejsza zmiana na obiekt `{"tasks": [...]}` nic nie zepsuje. |
 | Brak zadań | `200 OK` i `[]` | Pusta lista to poprawny wynik, a nie błąd. `404` znaczyłoby „nie ma takiego adresu”, a `204` wymusza na kliencie osobną ścieżkę. |
-| Kształt zadania | `{"id": 1, "description": "Learn Java", "done": false}` | Czyste dane bez prezentacji z konsoli (`001`, wyrównanie, `[ ]`). |
-| Klasa odpowiedzi | `record TaskResponse(int id, String description, boolean done)` | API to umowa z klientami. Gdyby kontroler zwracał `Task`, JSON wyznaczałyby gettery domeny, a każda zmiana w `Task` (np. `getCategory()`) zmieniałaby API mimochodem. |
-| Konwersja `Task` → `TaskResponse` | `static TaskResponse from(Task task)` w rekordzie | Domena nie zna API (warstwa zewnętrzna zna wewnętrzną, nie odwrotnie). Metoda w rekordzie da się przetestować bez Springa i użyć w kolejnych endpointach. |
+| Kształt zadania | `{"id": 1, "description": "Learn Java", "done": false, "category": null}` | Czyste dane bez prezentacji z konsoli (`001`, wyrównanie, `[ ]`). Kategoria jest częścią API; zadanie bez kategorii ma `null`, z kategorią jej nazwę (`"STUDY"`). |
+| Klasa odpowiedzi | `record TaskResponse(int id, String description, boolean done, Category category)` | API to umowa z klientami. Gdyby kontroler zwracał `Task`, JSON wyznaczałyby gettery domeny, a każda zmiana w `Task` zmieniałaby API mimochodem. `Optional` nie trafia do JSON-a: zamieniamy go na `null` na granicy (`orElse(null)`). |
+| Konwersja `Task` → `TaskResponse` | `private static TaskResponse toResponse(Task task)` w `TaskController` | Korzysta z niej tylko kontroler i nie potrzebuje jego stanu. Domena nie zna API, więc konwersja nie trafia do `Task`. Gdyby tej zamiany potrzebowała inna klasa, przeniesiemy ją do rekordu jako `TaskResponse.from(Task)`. |
 | Kontroler | `TaskController` (`@RestController`), `TaskService` przez konstruktor, `@GetMapping("/tasks")` zwraca `List<TaskResponse>` | Drugi interfejs obok `TaskConsole`. Rozmawia tylko z serwisem. |
+| Kolejność pracy | Najpierw kontroler zwracający `List<Task>` i testy, potem refaktoryzacja do `TaskResponse` bez zmian w testach | Testy powstałe przed refaktoryzacją dowodzą, że kształt JSON-a się nie zmienił. |
+| Test kontrolera | `@WebMvcTest` + `MockMvc`, prawdziwy `TaskService` (`@Import`), `@DirtiesContext` po każdej metodzie, bez Mockito | Test obejmuje cały łańcuch aż do JSON-a. Świeży kontekst daje puste repozytorium, więc wynik nie zależy od kolejności testów. |
 
 ### Świadomie pominięte
 
@@ -57,18 +60,27 @@ Konsola i serwer działają razem w jednym procesie i korzystają z tego samego 
 |---|---|---|---|
 | 0 | Gałąź robocza `list-tasks-endpoint` z `main` (po PR #12 jedyna linia rozwoju) | `git status` | – |
 | 1 | Ten plan | – | `docs: add plan for GET /tasks endpoint` |
-| 2 | Zależność Spring Web w `pom.xml` (w Spring Boot 4 prawdopodobnie `spring-boot-starter-webmvc`, do sprawdzenia) | `mvn -q test` zielony (w tym `TodoApplicationTest`), w logu `Tomcat started on port 8080`, `curl localhost:8080/tasks` daje `404` | `build: add Spring Web` |
-| 3 | `TaskResponse` z `from(Task)` + `TaskResponseTest` | 2 testy: nowe zadanie (`done = false`) i zrobione (`done = true`) | `feat: add task response for REST API` |
-| 4 | `TaskController` z `GET /tasks` + test `@WebMvcTest` z `MockMvc` | pusta lista i lista z zadaniem | `feat: add GET /tasks endpoint` |
-| 5 | Weryfikacja ręczna: `mvn spring-boot:run`, `ADD` w konsoli, `curl -i localhost:8080/tasks` | zadanie w JSON | – |
-| 6 | `TaskController` i nowe polecenia w `CLAUDE.md` | – | `docs: describe REST API in CLAUDE.md` |
-| 7 | PR `list-tasks-endpoint` → `main` | review mentorów | – |
+| 2 | Zależność Spring Web w `pom.xml` (`spring-boot-starter-webmvc`) | `mvn -q test` zielony, w logu `Tomcat started on port 8080`, `curl localhost:8080/tasks` daje `404` | `build: add Spring Web` |
+| 3 | Zależność testowa `spring-boot-starter-webmvc-test` (`@WebMvcTest`, `MockMvc`) | `mvn -q test` zielony | `build: add Spring MVC test support` |
+| 4 | Poprawka: beany `System.in`/`System.out` bez metody zamykającej. Wyszła przy `@DirtiesContext`: zamknięcie kontekstu zamykało `System.in`, a przez nie Maven komunikuje się z JVM testów | `mvn test` zielony | `fix: keep System.in and System.out open when context closes` |
+| 5 | `TaskController` z `GET /tasks` zwracający `List<Task>` + `TaskControllerTest` | pusta lista i lista z zadaniem; próba mutacyjna `return List.of()` | `feat: add GET /tasks endpoint` |
+| 6 | Test zadania zrobionego z kategorią | przechodzi na kontrolerze z `List<Task>`; zabija mutanty `done` i `category` | `test: cover done task with category in GET /tasks` |
+| 7 | `TaskResponse` i `toResponse` w kontrolerze | testy bez zmian, zielone | `refactor: return TaskResponse from GET /tasks` |
+| 8 | Weryfikacja ręczna: `mvn spring-boot:run`, `ADD`/`MARK`/`CATEGORIZE` w konsoli, `curl -i localhost:8080/tasks` | zadania w JSON | – |
+| 9 | `TaskController`, `TaskControllerTest` i `curl` w `CLAUDE.md`, ten plan dopasowany do realizacji | – | `docs: describe REST API in CLAUDE.md` |
+| 10 | PR `list-tasks-endpoint` → `main` | review mentorów | – |
 
-W kroku 4 trzeba zdecydować, czy test kontrolera używa zamockowanego serwisu (`@MockitoBean`), czy prawdziwego. Przy mocku najpierw osobny commit `build:` z konfiguracją agenta Mockito dla Javy 25.
+## Dalsze etapy
+
+Każdy etap to osobna gałąź od `main` i osobny PR.
+
+1. **Pakiety `core`, `web`, `console`.** Samo przenoszenie, bez zmiany działania. `TodoConfiguration` rozdziela się na konfigurację rdzenia i konsoli. Typy używane przez konsolę (`MarkResult`, `DescriptionError`) staną się `public`.
+2. **Profile.** Domyślnie działa REST API bez konsoli. Profil `console` uruchamia konsolę bez serwera WWW (`spring.main.web-application-type=none`), więc proces kończy się po `EXIT`.
+3. **`POST /tasks`.** Po profilach tryb REST nie ma jak dodać zadania, więc to następny endpoint. Przed nim interfejs repozytorium (`TaskRepository` + `InMemoryTaskRepository`) i bezpieczeństwo wątków, bo zapisy przyjdą z wielu wątków Tomcata naraz.
 
 ## Tematy na później (kandydaci do `docs/learning-backlog.md`)
 
-- Bezpieczeństwo wątków `TaskRepository`: z listy w pamięci korzystają teraz równocześnie wątek konsoli i wątki Tomcata.
-- Co się dzieje po `EXIT`: proces się nie kończy, bo Tomcat nadal działa.
+- Bezpieczeństwo wątków `TaskRepository`: z listy w pamięci korzystają teraz równocześnie wątek konsoli i wątki Tomcata. Wraca przed `POST /tasks` (etap 3 w „Dalszych etapach”).
+- Co się dzieje po `EXIT`: proces się nie kończy, bo Tomcat nadal działa. Rozwiążą to profile (etap 2).
 - Walidacja adnotacjami Springa (`@NotBlank`, `@Size`) a obecna walidacja w `Task` i `TaskService` (`Either`), przy kroku z `POST`.
 - Dedykowany mapper i MapStruct: kiedy warto.
