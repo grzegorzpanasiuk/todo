@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TaskServiceTest {
 
-    private final TaskService taskService = new TaskService(TaskRepository.empty());
+    private final TaskService taskService = new TaskService(InMemoryTaskRepository.empty());
 
     @Test
     public void add_emptyDescription_returnsBlankAndTooShortErrors() {

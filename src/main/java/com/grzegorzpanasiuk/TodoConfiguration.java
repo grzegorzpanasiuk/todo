@@ -10,7 +10,7 @@ import java.io.PrintStream;
 public class TodoConfiguration {
     @Bean
     TaskRepository taskRepository() {
-        return TaskRepository.empty();
+        return InMemoryTaskRepository.empty();
     }
 
     @Bean(destroyMethod = "")
