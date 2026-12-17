@@ -2,17 +2,22 @@ package com.grzegorzpanasiuk;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.context.annotation.Import;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.bean.override.convention.TestBean;
 import org.springframework.test.web.servlet.MockMvc;
+
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.PrintStream;
 
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(TaskController.class)
-@Import({TaskService.class, TodoConfiguration.class})
+@SpringBootTest
+@AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class TaskControllerTest {
 
@@ -20,6 +25,20 @@ class TaskControllerTest {
     MockMvc mockMvc;
     @Autowired
     TaskService taskService;
+
+    @TestBean
+    InputStream consoleInput;
+
+    @TestBean
+    PrintStream consoleOutput;
+
+    static InputStream consoleInput() {
+        return InputStream.nullInputStream();
+    }
+
+    static PrintStream consoleOutput() {
+        return new PrintStream(OutputStream.nullOutputStream());
+    }
 
     @Test
     void getTasks_noTasks_returnsEmptyList() throws Exception {
