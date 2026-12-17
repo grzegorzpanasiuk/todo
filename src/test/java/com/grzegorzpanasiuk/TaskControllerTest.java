@@ -30,12 +30,12 @@ class TaskControllerTest {
 
     @Test
     void getTasks_oneTask_returnsTaskAsJson() throws Exception {
-        taskService.add("Learn Java");
+        int id = taskService.add("Learn Java").get();
 
         mockMvc.perform(get("/tasks"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].id").value(id))
                 .andExpect(jsonPath("$[0].description").value("Learn Java"))
                 .andExpect(jsonPath("$[0].done").value(false))
                 .andExpect(jsonPath("$[0].category").value(nullValue()));
@@ -43,9 +43,9 @@ class TaskControllerTest {
 
     @Test
     void getTasks_doneTaskWithCategory_returnsDoneAndCategory() throws Exception {
-        taskService.add("Learn Java");
-        taskService.markAsDone(1);
-        taskService.assignCategory(1, Category.WORK);
+        int id = taskService.add("Learn Java").get();
+        taskService.markAsDone(id);
+        taskService.assignCategory(id, Category.WORK);
 
         mockMvc.perform(get("/tasks"))
                 .andExpect(status().isOk())
