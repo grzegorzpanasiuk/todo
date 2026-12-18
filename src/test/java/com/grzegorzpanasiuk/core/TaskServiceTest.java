@@ -45,14 +45,14 @@ class TaskServiceTest {
     }
 
     @Test
-    void add_validDescription_storesTaskAndReturnsItsId() {
+    void add_validDescription_storesAndReturnsTask() {
         String description = "Learn Java";
 
-        Either<List<DescriptionError>, Integer> result = taskService.add(description);
+        Either<List<DescriptionError>, Task> result = taskService.add(description);
 
         assertTrue(result.isRight());
         Task storedTask = taskService.findAll().getFirst();
-        assertEquals(storedTask.getId(), result.get());
+        assertSame(storedTask, result.get());
         assertEquals(description, storedTask.getDescription());
     }
 
@@ -69,7 +69,7 @@ class TaskServiceTest {
 
     @Test
     void delete_existingTask_removesItAndReturnsTrue() {
-        int id = taskService.add("Learn Java").get();
+        int id = taskService.add("Learn Java").get().getId();
 
         boolean deleted = taskService.delete(id);
 
@@ -86,7 +86,7 @@ class TaskServiceTest {
 
     @Test
     void markAsDone_notDoneTask_marksItAndReturnsMarked() {
-        int id = taskService.add("Learn Java").get();
+        int id = taskService.add("Learn Java").get().getId();
 
         MarkResult markResult = taskService.markAsDone(id);
 
@@ -96,7 +96,7 @@ class TaskServiceTest {
 
     @Test
     void markAsDone_alreadyDoneTask_returnsAlreadyDone() {
-        int id = taskService.add("Learn Java").get();
+        int id = taskService.add("Learn Java").get().getId();
         taskService.markAsDone(id);
 
         MarkResult markResult = taskService.markAsDone(id);
@@ -106,7 +106,7 @@ class TaskServiceTest {
 
     @Test
     void markAsDone_nonExistentTask_returnsNotFound() {
-        int id = taskService.add("Learn Java").get();
+        int id = taskService.add("Learn Java").get().getId();
 
         MarkResult markResult = taskService.markAsDone(id + 1);
 
@@ -115,7 +115,7 @@ class TaskServiceTest {
 
     @Test
     void assignCategory_existingTask_setsCategoryAndReturnsTrue() {
-        int id = taskService.add("Learn Java").get();
+        int id = taskService.add("Learn Java").get().getId();
 
         boolean categoryAssigned = taskService.assignCategory(id, Category.WORK);
 
@@ -125,7 +125,7 @@ class TaskServiceTest {
 
     @Test
     void assignCategory_nonExistentTask_returnsFalse() {
-        int id = taskService.add("Learn Java").get();
+        int id = taskService.add("Learn Java").get().getId();
 
         boolean categoryAssigned = taskService.assignCategory(id + 1, Category.WORK);
 

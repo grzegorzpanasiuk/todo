@@ -15,10 +15,10 @@ public class TaskService {
         this.taskRepository = taskRepository;
     }
 
-    public Either<List<DescriptionError>, Integer> add(String description) {
+    public Either<List<DescriptionError>, Task> add(String description) {
         List<DescriptionError> errors = findDescriptionErrors(description);
         if (errors.isEmpty()) {
-            return Either.right(taskRepository.add(description).getId());
+            return Either.right(taskRepository.add(description));
         }
         return Either.left(errors);
     }

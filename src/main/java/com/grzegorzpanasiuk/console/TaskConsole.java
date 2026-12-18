@@ -178,7 +178,7 @@ public class TaskConsole implements CommandLineRunner {
     }
 
     private void addTaskAndReport(String description) {
-        Either<List<DescriptionError>, Integer> result = taskService.add(description);
+        Either<List<DescriptionError>, Task> result = taskService.add(description);
         if (result.isLeft()) {
             for (DescriptionError error : result.getLeft()) {
                 displayMessage(toMessage(error), true);

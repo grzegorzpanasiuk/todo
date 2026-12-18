@@ -45,7 +45,7 @@ class TaskControllerTest {
 
     @Test
     void getTasks_oneTask_returnsTaskAsJson() throws Exception {
-        int id = taskService.add("Learn Java").get();
+        int id = taskService.add("Learn Java").get().getId();
 
         mockMvc.perform(get("/tasks"))
                 .andExpect(status().isOk())
@@ -58,7 +58,7 @@ class TaskControllerTest {
 
     @Test
     void getTasks_doneTaskWithCategory_returnsDoneAndCategory() throws Exception {
-        int id = taskService.add("Learn Java").get();
+        int id = taskService.add("Learn Java").get().getId();
         taskService.markAsDone(id);
         taskService.assignCategory(id, Category.WORK);
 
