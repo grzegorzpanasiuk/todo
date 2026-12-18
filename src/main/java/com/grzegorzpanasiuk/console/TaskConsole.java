@@ -1,4 +1,4 @@
-package com.grzegorzpanasiuk;
+package com.grzegorzpanasiuk.console;
 
 import com.grzegorzpanasiuk.core.Category;
 import com.grzegorzpanasiuk.core.DescriptionError;

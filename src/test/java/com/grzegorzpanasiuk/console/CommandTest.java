@@ -1,4 +1,4 @@
-package com.grzegorzpanasiuk;
+package com.grzegorzpanasiuk.console;
 
 import org.junit.jupiter.api.Test;
 

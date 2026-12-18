@@ -1,4 +1,4 @@
-package com.grzegorzpanasiuk;
+package com.grzegorzpanasiuk.console;
 
 import java.util.Arrays;
 import java.util.List;
