@@ -5,12 +5,15 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.convention.TestBean;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.io.PrintStream;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
 public class TodoApplicationTest {
+    private static final ByteArrayOutputStream SCREEN = new ByteArrayOutputStream();
 
     @TestBean
     InputStream consoleInput;
@@ -22,16 +25,16 @@ public class TodoApplicationTest {
         return new ByteArrayInputStream("""
                 ADD
                 Learn Spring
-                LIST
                 EXIT
                 """.getBytes());
     }
 
     static PrintStream consoleOutput() {
-        return new PrintStream(OutputStream.nullOutputStream());
+        return new PrintStream(SCREEN);
     }
 
     @Test
-    void application_addAndListScenario_runsWithoutErrors() {
+    void application_addTask_printsAddedTask() {
+        assertTrue(SCREEN.toString().contains("Learn Spring"), () -> "Console output:\n" + SCREEN);
     }
 }
