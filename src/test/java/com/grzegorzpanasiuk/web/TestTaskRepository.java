@@ -23,7 +23,7 @@ class TestTaskRepository implements TaskRepository {
     }
 
     @Override
-    public int add(String description) {
+    public Task add(String description) {
         return delegate.add(description);
     }
 

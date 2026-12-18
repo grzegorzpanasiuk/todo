@@ -18,7 +18,7 @@ public class TaskService {
     public Either<List<DescriptionError>, Integer> add(String description) {
         List<DescriptionError> errors = findDescriptionErrors(description);
         if (errors.isEmpty()) {
-            return Either.right(taskRepository.add(description));
+            return Either.right(taskRepository.add(description).getId());
         }
         return Either.left(errors);
     }

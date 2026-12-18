@@ -31,12 +31,12 @@ class InMemoryTaskRepositoryTest {
     }
 
     @Test
-    void add_description_returnsIdOfAddedTask() {
+    void add_description_returnsAddedTask() {
         InMemoryTaskRepository taskRepository = InMemoryTaskRepository.empty();
 
-        int id = taskRepository.add("Learn TDD");
+        Task added = taskRepository.add("Learn TDD");
 
-        assertEquals(taskRepository.findAll().getFirst().getId(), id);
+        assertSame(taskRepository.findAll().getFirst(), added);
     }
 
     @Test
@@ -52,7 +52,7 @@ class InMemoryTaskRepositoryTest {
     @Test
     void deleteById_existingTask_removesTask() {
         InMemoryTaskRepository taskRepository = InMemoryTaskRepository.empty();
-        int id = taskRepository.add("Task 1");
+        int id = taskRepository.add("Task 1").getId();
 
         taskRepository.deleteById(id);
 
@@ -62,7 +62,7 @@ class InMemoryTaskRepositoryTest {
     @Test
     void deleteById_existingTask_returnsTrue() {
         InMemoryTaskRepository taskRepository = InMemoryTaskRepository.empty();
-        int id = taskRepository.add("Task 2");
+        int id = taskRepository.add("Task 2").getId();
 
         boolean deleted = taskRepository.deleteById(id);
 
@@ -83,7 +83,7 @@ class InMemoryTaskRepositoryTest {
         InMemoryTaskRepository taskRepository = InMemoryTaskRepository.empty();
         String secondDescription = "Task 2";
         taskRepository.add("Task 1");
-        int secondId = taskRepository.add(secondDescription);
+        int secondId = taskRepository.add(secondDescription).getId();
 
         Optional<Task> found = taskRepository.findById(secondId);
 
@@ -93,7 +93,7 @@ class InMemoryTaskRepositoryTest {
     @Test
     void findById_nonExistentId_returnsEmpty() {
         InMemoryTaskRepository taskRepository = InMemoryTaskRepository.empty();
-        int existingId = taskRepository.add("Task 1");
+        int existingId = taskRepository.add("Task 1").getId();
         int missingId = existingId + 1;
 
         Optional<Task> found = taskRepository.findById(missingId);

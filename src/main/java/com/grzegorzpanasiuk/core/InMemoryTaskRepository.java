@@ -21,11 +21,11 @@ public class InMemoryTaskRepository implements TaskRepository {
     }
 
     @Override
-    public synchronized int add(String description) {
+    public synchronized Task add(String description) {
         Task newTask = new Task(nextId, description);
         tasks.add(newTask);
         nextId++;
-        return newTask.getId();
+        return newTask;
     }
 
     @Override
