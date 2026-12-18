@@ -1,18 +1,18 @@
-package com.grzegorzpanasiuk;
+package com.grzegorzpanasiuk.core;
 
 import java.util.Objects;
 import java.util.Optional;
 
 public class Task {
-    static final int MIN_DESCRIPTION_LENGTH = 3;
-    static final int MAX_DESCRIPTION_LENGTH = 45;
+    public static final int MIN_DESCRIPTION_LENGTH = 3;
+    public static final int MAX_DESCRIPTION_LENGTH = 45;
 
     private final int id;
     private final String description;
     private boolean done;
     private Category category;
 
-    public Task(int id, String description) {
+    Task(int id, String description) {
         if (!isValidDescription(description)) {
             throw new IllegalArgumentException("Invalid description: '" + description + "'");
         }
@@ -36,7 +36,7 @@ public class Task {
         return Optional.ofNullable(category);
     }
 
-    public boolean markAsDone() {
+    boolean markAsDone() {
         if (isDone()) {
             return false;
         }
@@ -44,12 +44,12 @@ public class Task {
         return true;
     }
 
-    public void assignCategory(Category category) {
+    void assignCategory(Category category) {
         Objects.requireNonNull(category);
         this.category = category;
     }
 
-    public static boolean isValidDescription(String description) {
+    static boolean isValidDescription(String description) {
         return !isDescriptionBlank(description)
                 && !isDescriptionTooShort(description)
                 && !isDescriptionTooLong(description);

@@ -1,5 +1,8 @@
-package com.grzegorzpanasiuk;
+package com.grzegorzpanasiuk.console;
 
+import com.grzegorzpanasiuk.core.InMemoryTaskRepository;
+import com.grzegorzpanasiuk.core.Task;
+import com.grzegorzpanasiuk.core.TaskService;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
@@ -10,7 +13,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertLinesMatch;
 
-public class TaskConsoleTest {
+class TaskConsoleTest {
 
     private static final String COMMAND_PROMPT = "Enter the command (type HELP for a list of allowed commands)";
     private static final String ADD_PROMPT = "Description (3-45 characters): ";
@@ -27,7 +30,7 @@ public class TaskConsoleTest {
      * which falls back to regex matching and would miss changes such as a missing "." or parentheses.
      */
     @Test
-    public void run_addAndListScenario_printsExactOutput() {
+    void run_addAndListScenario_printsExactOutput() {
         String output = runConsole("""
                 LIST
                 ADD
@@ -50,7 +53,7 @@ public class TaskConsoleTest {
     }
 
     @Test
-    public void run_invalidDescriptions_printsValidationErrors() {
+    void run_invalidDescriptions_printsValidationErrors() {
         String tooShort = "a".repeat(Task.MIN_DESCRIPTION_LENGTH - 1);
         String tooLong = "a".repeat(Task.MAX_DESCRIPTION_LENGTH + 1);
 
@@ -78,7 +81,7 @@ public class TaskConsoleTest {
     }
 
     @Test
-    public void run_categorizeCommand_printsMessageForEveryOutcome() {
+    void run_categorizeCommand_printsMessageForEveryOutcome() {
         String output = runConsole("""
                 ADD
                 Learn Java
@@ -113,7 +116,7 @@ public class TaskConsoleTest {
     }
 
     @Test
-    public void run_markCommand_printsMessageForEveryOutcome() {
+    void run_markCommand_printsMessageForEveryOutcome() {
         String output = runConsole("""
                 ADD
                 Learn Java
@@ -145,7 +148,7 @@ public class TaskConsoleTest {
     }
 
     @Test
-    public void run_deleteCommand_printsMessageForEveryOutcome() {
+    void run_deleteCommand_printsMessageForEveryOutcome() {
         String output = runConsole("""
                 ADD
                 Learn Java
@@ -175,7 +178,7 @@ public class TaskConsoleTest {
     }
 
     @Test
-    public void run_helpAndInvalidInput_printsAllowedCommands() {
+    void run_helpAndInvalidInput_printsAllowedCommands() {
         String output = runConsole("""
                 HELP
                 FOO
@@ -196,7 +199,7 @@ public class TaskConsoleTest {
     }
 
     @Test
-    public void run_commandsInMixedCaseWithSpaces_recognizesCommands() {
+    void run_commandsInMixedCaseWithSpaces_recognizesCommands() {
         String output = runConsole("""
                   list \s
                 exit
@@ -211,7 +214,7 @@ public class TaskConsoleTest {
     }
 
     @Test
-    public void run_endOfInputDuringCommand_saysGoodbye() {
+    void run_endOfInputDuringCommand_saysGoodbye() {
         String output = runConsole("""
                 ADD
                 Learn Java

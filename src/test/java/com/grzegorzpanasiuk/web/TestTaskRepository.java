@@ -1,4 +1,8 @@
-package com.grzegorzpanasiuk;
+package com.grzegorzpanasiuk.web;
+
+import com.grzegorzpanasiuk.core.InMemoryTaskRepository;
+import com.grzegorzpanasiuk.core.Task;
+import com.grzegorzpanasiuk.core.TaskRepository;
 
 import java.util.List;
 import java.util.Optional;

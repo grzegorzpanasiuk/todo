@@ -1,5 +1,10 @@
-package com.grzegorzpanasiuk;
+package com.grzegorzpanasiuk.console;
 
+import com.grzegorzpanasiuk.core.Category;
+import com.grzegorzpanasiuk.core.DescriptionError;
+import com.grzegorzpanasiuk.core.MarkResult;
+import com.grzegorzpanasiuk.core.Task;
+import com.grzegorzpanasiuk.core.TaskService;
 import io.vavr.control.Either;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
@@ -26,7 +31,7 @@ public class TaskConsole implements CommandLineRunner {
     private final Scanner scanner;
     private final PrintStream output;
 
-    public TaskConsole(TaskService taskService, InputStream input, PrintStream output) {
+    TaskConsole(TaskService taskService, InputStream input, PrintStream output) {
         this.taskService = taskService;
         this.scanner = new Scanner(input);
         this.output = output;

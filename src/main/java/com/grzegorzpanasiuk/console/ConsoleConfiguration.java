@@ -1,4 +1,4 @@
-package com.grzegorzpanasiuk;
+package com.grzegorzpanasiuk.console;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

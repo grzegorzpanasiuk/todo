@@ -1,9 +1,9 @@
-package com.grzegorzpanasiuk;
+package com.grzegorzpanasiuk.console;
 
 import java.util.Arrays;
 import java.util.List;
 
-public enum Command {
+enum Command {
     ADD,
     CATEGORIZE,
     DELETE,
@@ -13,7 +13,7 @@ public enum Command {
     MARK,
     UNKNOWN;
 
-    public static Command fromText(String text) {
+    static Command fromText(String text) {
         try {
             return valueOf(text.toUpperCase());
         } catch (IllegalArgumentException e) {
@@ -21,7 +21,7 @@ public enum Command {
         }
     }
 
-    public static List<Command> allowedCommands() {
+    static List<Command> allowedCommands() {
         return Arrays.stream(values())
                 .filter(command -> command != UNKNOWN)
                 .toList();

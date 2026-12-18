@@ -84,7 +84,7 @@ Konsola i serwer działają razem w jednym procesie i korzystają z tego samego 
 Każdy etap to osobna gałąź od `main` i osobny PR.
 
 1. **Profile: zrobione** (gałąź `spring-profiles`, PR po scaleniu #13). Domyślnie działa REST API bez konsoli. Profil `console` uruchamia konsolę bez serwera WWW (`spring.main.web-application-type=none`), więc proces kończy się po `EXIT`. Beany konsoli przeniesione do `ConsoleConfiguration`. `TaskControllerTest` nie podmienia już konsoli; `TodoApplicationTest` działa z `@ActiveProfiles("console")` i sprawdza wyjście konsoli. Kolejność z pakietami zamieniona, żeby szybciej usunąć obejście z konsolą w testach.
-2. **Pakiety `core`, `web`, `console`.** Samo przenoszenie, bez zmiany działania. `ConsoleConfiguration` trafi do pakietu `console`. Typy używane przez konsolę (`MarkResult`, `DescriptionError`) staną się `public`.
+2. **Pakiety `core`, `web`, `console`: zrobione** (gałąź `package-structure`, PR po scaleniu #14). Trzy commity przenoszące, każdy osobno zielony: najpierw `core` (z potrzebnymi zmianami na `public`: `DescriptionError`, `MarkResult`, metody `TaskService`, `Category.fromText`, stałe długości opisu w `Task`), potem `web` i `console` (same przeniesienia). Reguły zależności między pakietami mogą pilnować testy ArchUnit (backlog).
 3. **`POST /tasks`.** Po profilach tryb REST nie ma jak dodać zadania, więc to następny endpoint. Interfejs repozytorium już jest (z review PR #13). Przed `POST` zostaje bezpieczeństwo wątków, bo zapisy przyjdą z wielu wątków Tomcata naraz. Przygotowanie danych w `TaskControllerTest` przejdzie z `TaskService` na `POST`, żeby test rozmawiał z aplikacją tylko przez HTTP (uwaga z review o CRUD).
 
 ## Tematy na później (kandydaci do `docs/learning-backlog.md`)

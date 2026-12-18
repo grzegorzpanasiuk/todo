@@ -1,4 +1,4 @@
-package com.grzegorzpanasiuk;
+package com.grzegorzpanasiuk.core;
 
 import io.vavr.control.Either;
 import org.springframework.stereotype.Service;
@@ -15,7 +15,7 @@ public class TaskService {
         this.taskRepository = taskRepository;
     }
 
-    Either<List<DescriptionError>, Integer> add(String description) {
+    public Either<List<DescriptionError>, Integer> add(String description) {
         List<DescriptionError> errors = findDescriptionErrors(description);
         if (errors.isEmpty()) {
             return Either.right(taskRepository.add(description));
@@ -23,15 +23,15 @@ public class TaskService {
         return Either.left(errors);
     }
 
-    List<Task> findAll() {
+    public List<Task> findAll() {
         return taskRepository.findAll();
     }
 
-    boolean delete(int id) {
+    public boolean delete(int id) {
         return taskRepository.deleteById(id);
     }
 
-    MarkResult markAsDone(int id) {
+    public MarkResult markAsDone(int id) {
         Optional<Task> found = taskRepository.findById(id);
         if (found.isEmpty()) {
             return MarkResult.NOT_FOUND;
@@ -39,7 +39,7 @@ public class TaskService {
         return found.orElseThrow().markAsDone() ? MarkResult.MARKED : MarkResult.ALREADY_DONE;
     }
 
-    boolean assignCategory(int id, Category category) {
+    public boolean assignCategory(int id, Category category) {
         Optional<Task> found = taskRepository.findById(id);
         if (found.isEmpty()) {
             return false;
