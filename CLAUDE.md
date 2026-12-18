@@ -24,11 +24,12 @@ Właściciel uczy się na tym projekcie Javy, programowania obiektowego i dobryc
 
 ## Architektura
 
-Aplikacja na Spring Boot 4.2 (Java 25, Vavr 1.1) z dwoma interfejsami: konsolą i REST API. Oba działają naraz w jednym procesie i korzystają z tego samego `TaskService`. Warstwy w pakiecie `com.grzegorzpanasiuk`:
+Aplikacja na Spring Boot 4.2 (Java 25, Vavr 1.1) z dwoma trybami uruchomienia (profile Springa): domyślnie REST API bez konsoli, a z profilem `console` konsola bez serwera WWW (`application-console.properties`: `spring.main.web-application-type=none`). Oba tryby korzystają z tego samego `TaskService`. Warstwy w pakiecie `com.grzegorzpanasiuk`:
 
 - `TodoApplication`: punkt startowy (`@SpringBootApplication`), bez logiki.
-- `TodoConfiguration`: beany, których nie tworzy skanowanie: `TaskRepository` (implementacja `InMemoryTaskRepository.empty()`), `InputStream` i `PrintStream` konsoli. Beany strumieni mają `@Bean(destroyMethod = "")`, żeby zamknięcie kontekstu nie zamykało `System.in` i `System.out`.
-- `TaskConsole` (`CommandLineRunner`): interfejs. Czyta wejście, zamienia wyniki serwisu na komunikaty, wypisuje. Rozmawia tylko z `TaskService`.
+- `TodoConfiguration`: beany, których nie tworzy skanowanie: `TaskRepository` (implementacja `InMemoryTaskRepository.empty()`).
+- `ConsoleConfiguration` (`@Profile("console")`): `InputStream` i `PrintStream` konsoli. Beany strumieni mają `@Bean(destroyMethod = "")`, żeby zamknięcie kontekstu nie zamykało `System.in` i `System.out`.
+- `TaskConsole` (`CommandLineRunner`, `@Profile("console")`): interfejs. Czyta wejście, zamienia wyniki serwisu na komunikaty, wypisuje. Rozmawia tylko z `TaskService`.
 - `TaskController` (`@RestController`): drugi interfejs, REST API. `GET /tasks` zwraca listę zadań jako JSON. Zamienia `Task` na `TaskResponse` (rekord opisujący kształt JSON-a, brak kategorii → `null`) w prywatnej metodzie `toResponse`. Rozmawia tylko z `TaskService`.
 - `TaskService`: przypadki użycia (`add`, `findAll`, `delete`, `markAsDone`, `assignCategory`). Zwraca wyniki jako typy (`Either<List<DescriptionError>, Integer>`, `MarkResult`, `boolean`), nigdy gotowe teksty.
 - `TaskRepository`: interfejs repozytorium (umowa: `add`, `findAll`, `findById`, `deleteById`), bez reguł biznesowych. Serwis zależy tylko od niego.
@@ -40,8 +41,9 @@ Zasady: interfejs → serwis → repozytorium, nigdy z pominięciem warstwy. Wej
 ## Testy
 
 - `TaskConsoleTest` zawiera testy scenariuszy (`run_…`): wejście jako tekst, porównanie całego wyjścia konsoli. Pilnują zachowania widocznego dla użytkownika podczas refaktoryzacji.
-- `TodoApplicationTest` to test dymny: sprawdza, że Spring łączy wszystkie beany.
-- `TaskControllerTest` (`@SpringBootTest` + `@AutoConfigureMockMvc`) sprawdza status i pola JSON (`jsonPath`) na pełnym kontekście aplikacji. Przez `@TestBean` podmienia wejście i wyjście konsoli (`TaskConsole` od razu się kończy) oraz repozytorium na `TestTaskRepository`, które jest czyszczone w `@BeforeEach`. Kontekst buduje się raz, a testy nie zależą od kolejności. Id zadań test bierze z wyniku `add()`, a nie zakłada ich wartości.
+- `TodoApplicationTest` to test dymny trybu konsoli (`@ActiveProfiles("console")`): przez `@TestBean` podaje konsoli wejście, przechwytuje jej wyjście i sprawdza, że dodane zadanie zostało wypisane.
+- `DefaultProfileTest` sprawdza, że w trybie domyślnym (REST) nie ma beana `TaskConsole`.
+- `TaskControllerTest` (`@SpringBootTest` + `@AutoConfigureMockMvc`) sprawdza status i pola JSON (`jsonPath`) na pełnym kontekście aplikacji w trybie domyślnym. Przez `@TestBean` podmienia repozytorium na `TestTaskRepository`, które jest czyszczone w `@BeforeEach`. Kontekst buduje się raz, a testy nie zależą od kolejności. Id zadań test bierze z wyniku `add()`, a nie zakłada ich wartości.
 - Dublery testowe (np. `TestTaskRepository`: delegacja do `InMemoryTaskRepository` + `deleteAll()`) leżą w `src/test`. Kod produkcyjny nie dostaje metod potrzebnych tylko testom.
 - Testy jednostkowe tworzą obiekty przez `new`, bez Springa.
 - Gdy test powstaje po kodzie (przenoszenie istniejącego zachowania), sprawdź go próbą mutacyjną: celowo zepsuj kod, uruchom wszystkie testy, przywróć.
@@ -55,10 +57,12 @@ mvn test                                     # uruchamia wszystkie testy
 mvn -q test                                  # jak wyżej, ale pokazuje tylko błędy i czerwone testy
 mvn test -Dtest='TaskServiceTest'            # uruchamia jedną klasę testową
 mvn test -Dtest='TaskServiceTest#add_emptyDescription_returnsBlankAndTooShortErrors'  # uruchamia jedną metodę testową
-mvn spring-boot:run                          # uruchamia aplikację bez budowania jara
-curl -i localhost:8080/tasks                 # REST API (gdy działa mvn spring-boot:run); po EXIT zamknij proces Ctrl+C
+mvn spring-boot:run                          # uruchamia REST API (tryb domyślny) bez budowania jara; zatrzymanie Ctrl+C
+mvn spring-boot:run -Dspring-boot.run.profiles=console  # uruchamia konsolę (bez serwera WWW); kończy się po EXIT
+curl -i localhost:8080/tasks                 # REST API (gdy działa tryb domyślny)
 mvn package                                  # buduje target/todo-1.0-SNAPSHOT.jar (wykonywalny jar Spring Boot z bibliotekami)
-java -jar target/todo-1.0-SNAPSHOT.jar       # uruchamia aplikację z jara (po mvn package)
+java -jar target/todo-1.0-SNAPSHOT.jar       # uruchamia REST API z jara (po mvn package)
+java -jar target/todo-1.0-SNAPSHOT.jar --spring.profiles.active=console  # uruchamia konsolę z jara
 ```
 
 Plan migracji na Spring Boot i podjęte decyzje: `docs/spring-boot-console-plan.md`.
