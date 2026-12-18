@@ -7,11 +7,11 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class TaskRepositoryTest {
+public class InMemoryTaskRepositoryTest {
 
     @Test
     public void findAll_newRepository_returnsEmptyList() {
-        TaskRepository taskRepository = TaskRepository.empty();
+        InMemoryTaskRepository taskRepository = InMemoryTaskRepository.empty();
 
         List<Task> tasks = taskRepository.findAll();
 
@@ -20,7 +20,7 @@ public class TaskRepositoryTest {
 
     @Test
     public void add_description_taskIsReturnedByFindAll() {
-        TaskRepository taskRepository = TaskRepository.empty();
+        InMemoryTaskRepository taskRepository = InMemoryTaskRepository.empty();
         String description = "Learn Java";
 
         taskRepository.add(description);
@@ -32,7 +32,7 @@ public class TaskRepositoryTest {
 
     @Test
     public void add_description_returnsIdOfAddedTask() {
-        TaskRepository taskRepository = TaskRepository.empty();
+        InMemoryTaskRepository taskRepository = InMemoryTaskRepository.empty();
 
         int id = taskRepository.add("Learn TDD");
 
@@ -41,7 +41,7 @@ public class TaskRepositoryTest {
 
     @Test
     public void findAll_modificationAttempt_throwsUnsupportedOperationException() {
-        TaskRepository taskRepository = TaskRepository.empty();
+        InMemoryTaskRepository taskRepository = InMemoryTaskRepository.empty();
         taskRepository.add("Task 1");
 
         List<Task> tasks = taskRepository.findAll();
@@ -51,7 +51,7 @@ public class TaskRepositoryTest {
 
     @Test
     public void deleteById_existingTask_removesTask() {
-        TaskRepository taskRepository = TaskRepository.empty();
+        InMemoryTaskRepository taskRepository = InMemoryTaskRepository.empty();
         int id = taskRepository.add("Task 1");
 
         taskRepository.deleteById(id);
@@ -61,7 +61,7 @@ public class TaskRepositoryTest {
 
     @Test
     public void deleteById_existingTask_returnsTrue() {
-        TaskRepository taskRepository = TaskRepository.empty();
+        InMemoryTaskRepository taskRepository = InMemoryTaskRepository.empty();
         int id = taskRepository.add("Task 2");
 
         boolean deleted = taskRepository.deleteById(id);
@@ -71,7 +71,7 @@ public class TaskRepositoryTest {
 
     @Test
     public void deleteById_nonExistentTask_returnsFalse() {
-        TaskRepository taskRepository = TaskRepository.empty();
+        InMemoryTaskRepository taskRepository = InMemoryTaskRepository.empty();
 
         boolean deleted = taskRepository.deleteById(1);
 
@@ -80,7 +80,7 @@ public class TaskRepositoryTest {
 
     @Test
     public void findById_idAmongManyTasks_returnsMatchingTask() {
-        TaskRepository taskRepository = TaskRepository.empty();
+        InMemoryTaskRepository taskRepository = InMemoryTaskRepository.empty();
         String secondDescription = "Task 2";
         taskRepository.add("Task 1");
         int secondId = taskRepository.add(secondDescription);
@@ -92,7 +92,7 @@ public class TaskRepositoryTest {
 
     @Test
     public void findById_nonExistentId_returnsEmpty() {
-        TaskRepository taskRepository = TaskRepository.empty();
+        InMemoryTaskRepository taskRepository = InMemoryTaskRepository.empty();
         int existingId = taskRepository.add("Task 1");
         int missingId = existingId + 1;
 
@@ -103,9 +103,9 @@ public class TaskRepositoryTest {
 
     @Test
     public void add_separateRepositories_eachNumbersTasksFromOne() {
-        TaskRepository firstRepository = TaskRepository.empty();
+        InMemoryTaskRepository firstRepository = InMemoryTaskRepository.empty();
         firstRepository.add("Task 1");
-        TaskRepository secondRepository = TaskRepository.empty();
+        InMemoryTaskRepository secondRepository = InMemoryTaskRepository.empty();
 
         secondRepository.add("Task 2");
 

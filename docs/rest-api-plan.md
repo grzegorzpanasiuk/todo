@@ -1,0 +1,95 @@
+# Plan: pierwszy endpoint REST API (`GET /tasks`)
+
+Data: 2026-12-13
+Aktualizacja: 2026-12-16 (plan dopasowany do realizacji), 2026-12-18 (zmiany po review PR #13)
+
+## Cel
+
+Pierwszy krok fazy 2 wskazany przez mentorów: dodać Spring Web i udostępnić przypadek użycia przez REST API. Zaczynamy od pobierania listy zadań, bo `GET` nie przyjmuje danych od użytkownika (bez walidacji i treści żądania). Zostaje sam mechanizm: Spring Web, kontroler i JSON.
+
+Plan fazy 1 (`docs/spring-boot-console-plan.md`) zakładał, że w fazie 2 konsolę zastąpi strona z formularzem (Thymeleaf). Mentorzy wskazali najpierw REST API. Thymeleaf może wrócić później jako osobny krok.
+
+Po tym kroku:
+
+```sh
+curl -i localhost:8080/tasks
+```
+
+zwraca zadania dodane wcześniej w konsoli (`ADD`):
+
+```
+HTTP/1.1 200
+Content-Type: application/json
+
+[{"id":1,"description":"Learn Java","done":false,"category":null}]
+```
+
+Konsola i serwer działają razem w jednym procesie i korzystają z tego samego beana `TaskService`. To pokazuje sens warstw z fazy 1: dochodzi nowy interfejs, a serwis, repozytorium i domena się nie zmieniają.
+
+### Założenia
+
+- **Najprostsze poprawne rozwiązanie.** Każdy dodatek wchodzi dopiero wtedy, gdy jest potrzebny.
+- **Antycel:** kod, którego właściciel dokładnie nie rozumie. Nowe pojęcia wyjaśniamy w kroku, w którym się pojawiają, nie wcześniej.
+- Kod pisze właściciel. Przed każdym krokiem z kodem ustalamy: TDD czy najpierw kod, a potem testy z próbą mutacyjną.
+- Jeden commit to jedna logiczna zmiana. Każdy commit się buduje i przechodzi testy.
+
+## Decyzje
+
+| Co | Decyzja | Dlaczego |
+|---|---|---|
+| Adres | `GET /tasks` | W adresie rzeczownik (zasób), czasownikiem jest metoda HTTP. |
+| Odpowiedź | `200 OK` i tablica JSON | Najprostszy kształt. Nikt jeszcze nie korzysta z API, więc późniejsza zmiana na obiekt `{"tasks": [...]}` nic nie zepsuje. |
+| Brak zadań | `200 OK` i `[]` | Pusta lista to poprawny wynik, a nie błąd. `404` znaczyłoby „nie ma takiego adresu”, a `204` wymusza na kliencie osobną ścieżkę. |
+| Kształt zadania | `{"id": 1, "description": "Learn Java", "done": false, "category": null}` | Czyste dane bez prezentacji z konsoli (`001`, wyrównanie, `[ ]`). Kategoria jest częścią API; zadanie bez kategorii ma `null`, z kategorią jej nazwę (`"STUDY"`). |
+| Klasa odpowiedzi | `record TaskResponse(int id, String description, boolean done, Category category)` | API to umowa z klientami. Gdyby kontroler zwracał `Task`, JSON wyznaczałyby gettery domeny, a każda zmiana w `Task` zmieniałaby API mimochodem. `Optional` nie trafia do JSON-a: zamieniamy go na `null` na granicy (`orElse(null)`). |
+| Konwersja `Task` → `TaskResponse` | `private static TaskResponse toResponse(Task task)` w `TaskController` | Korzysta z niej tylko kontroler i nie potrzebuje jego stanu. Domena nie zna API, więc konwersja nie trafia do `Task`. Gdyby tej zamiany potrzebowała inna klasa, przeniesiemy ją do rekordu jako `TaskResponse.from(Task)`. |
+| Kontroler | `TaskController` (`@RestController`), `TaskService` przez konstruktor, `@GetMapping("/tasks")` zwraca `List<TaskResponse>` | Drugi interfejs obok `TaskConsole`. Rozmawia tylko z serwisem. |
+| Kolejność pracy | Najpierw kontroler zwracający `List<Task>` i testy, potem refaktoryzacja do `TaskResponse` bez zmian w testach | Testy powstałe przed refaktoryzacją dowodzą, że kształt JSON-a się nie zmienił. |
+| Test kontrolera | `@SpringBootTest` + `MockMvc`, prawdziwy `TaskService`, repozytorium podmienione na `TestTaskRepository` czyszczone w `@BeforeEach`, id zadań z wyniku `add()`, bez Mockito | Test obejmuje cały łańcuch aż do JSON-a. Zmienione po review PR #13: `@WebMvcTest` to test wycinka (tylko warstwa web), a `@DirtiesContext` budował kontekst od zera w każdym teście i źle by się skalował. |
+
+### Świadomie pominięte
+
+- `ResponseEntity`: potrzebny dopiero wtedy, gdy status zależy od wyniku (`GET /tasks/1` → `404`, `POST` → `201`/`400`). `GET /tasks` zawsze zwraca `200`.
+- Opakowanie `{"tasks": [...]}` (`TaskListResponse`).
+- Osobna klasa mappera albo MapStruct: jedno mapowanie, w jedną stronę, bez zależności.
+- `POST /tasks` z `AddTaskRequest`, `GET /tasks/1`, usuwanie, oznaczanie, kategorie w REST, Thymeleaf.
+
+## Kroki
+
+| # | Co | Sprawdzenie | Commit |
+|---|---|---|---|
+| 0 | Gałąź robocza `list-tasks-endpoint` z `main` (po PR #12 jedyna linia rozwoju) | `git status` | – |
+| 1 | Ten plan | – | `docs: add plan for GET /tasks endpoint` |
+| 2 | Zależność Spring Web w `pom.xml` (`spring-boot-starter-webmvc`) | `mvn -q test` zielony, w logu `Tomcat started on port 8080`, `curl localhost:8080/tasks` daje `404` | `build: add Spring Web` |
+| 3 | Zależność testowa `spring-boot-starter-webmvc-test` (`@WebMvcTest`, `MockMvc`) | `mvn -q test` zielony | `build: add Spring MVC test support` |
+| 4 | Poprawka: beany `System.in`/`System.out` bez metody zamykającej. Wyszła przy `@DirtiesContext`: zamknięcie kontekstu zamykało `System.in`, a przez nie Maven komunikuje się z JVM testów | `mvn test` zielony | `fix: keep System.in and System.out open when context closes` |
+| 5 | `TaskController` z `GET /tasks` zwracający `List<Task>` + `TaskControllerTest` | pusta lista i lista z zadaniem; próba mutacyjna `return List.of()` | `feat: add GET /tasks endpoint` |
+| 6 | Test zadania zrobionego z kategorią | przechodzi na kontrolerze z `List<Task>`; zabija mutanty `done` i `category` | `test: cover done task with category in GET /tasks` |
+| 7 | `TaskResponse` i `toResponse` w kontrolerze | testy bez zmian, zielone | `refactor: return TaskResponse from GET /tasks` |
+| 8 | Weryfikacja ręczna: `mvn spring-boot:run`, `ADD`/`MARK`/`CATEGORIZE` w konsoli, `curl -i localhost:8080/tasks` | zadania w JSON | – |
+| 9 | `TaskController`, `TaskControllerTest` i `curl` w `CLAUDE.md`, ten plan dopasowany do realizacji | – | `docs: describe REST API in CLAUDE.md` |
+| 10 | PR `list-tasks-endpoint` → `main` | review mentorów | – |
+
+### Zmiany po review (PR #13)
+
+| Uwaga | Zmiana | Commit |
+|---|---|---|
+| asercja `id == 1` zakłada sposób nadawania id | testy biorą id z wyniku `taskService.add()` | `test: use task id returned by add in TaskControllerTest` |
+| `@WebMvcTest` to test wycinka, a test sprawdza całą aplikację | `@SpringBootTest` + `@AutoConfigureMockMvc`, wejście i wyjście konsoli podmienione przez `@TestBean` | `test: run TaskControllerTest against full application context` |
+| `@DirtiesContext` źle się skaluje; zamiast niego testowa implementacja repozytorium z `deleteAll()` | interfejs `TaskRepository` + `InMemoryTaskRepository` | `refactor: extract TaskRepository interface` |
+| jw. | `TestTaskRepository` w `src/test` (delegacja do `InMemoryTaskRepository`, `deleteAll()` podmienia je na puste), czyszczenie w `@BeforeEach`, bez `@DirtiesContext` | `test: reset task repository between controller tests` |
+
+## Dalsze etapy
+
+Każdy etap to osobna gałąź od `main` i osobny PR.
+
+1. **Pakiety `core`, `web`, `console`.** Samo przenoszenie, bez zmiany działania. `TodoConfiguration` rozdziela się na konfigurację rdzenia i konsoli. Typy używane przez konsolę (`MarkResult`, `DescriptionError`) staną się `public`.
+2. **Profile.** Domyślnie działa REST API bez konsoli. Profil `console` uruchamia konsolę bez serwera WWW (`spring.main.web-application-type=none`), więc proces kończy się po `EXIT`. Po profilach usunąć podmianę konsoli w `TaskControllerTest` i `TodoApplicationTest`.
+3. **`POST /tasks`.** Po profilach tryb REST nie ma jak dodać zadania, więc to następny endpoint. Interfejs repozytorium już jest (z review PR #13). Przed `POST` zostaje bezpieczeństwo wątków, bo zapisy przyjdą z wielu wątków Tomcata naraz. Przygotowanie danych w `TaskControllerTest` przejdzie z `TaskService` na `POST`, żeby test rozmawiał z aplikacją tylko przez HTTP (uwaga z review o CRUD).
+
+## Tematy na później (kandydaci do `docs/learning-backlog.md`)
+
+- Bezpieczeństwo wątków `InMemoryTaskRepository`: z listy w pamięci korzystają teraz równocześnie wątek konsoli i wątki Tomcata. Wraca przed `POST /tasks` (etap 3 w „Dalszych etapach”).
+- Co się dzieje po `EXIT`: proces się nie kończy, bo Tomcat nadal działa. Rozwiążą to profile (etap 2).
+- Walidacja adnotacjami Springa (`@NotBlank`, `@Size`) a obecna walidacja w `Task` i `TaskService` (`Either`), przy kroku z `POST`.
+- Dedykowany mapper i MapStruct: kiedy warto.

@@ -10,15 +10,15 @@ import java.io.PrintStream;
 public class TodoConfiguration {
     @Bean
     TaskRepository taskRepository() {
-        return TaskRepository.empty();
+        return InMemoryTaskRepository.empty();
     }
 
-    @Bean
+    @Bean(destroyMethod = "")
     InputStream consoleInput() {
         return System.in;
     }
 
-    @Bean
+    @Bean(destroyMethod = "")
     PrintStream consoleOutput() {
         return System.out;
     }
