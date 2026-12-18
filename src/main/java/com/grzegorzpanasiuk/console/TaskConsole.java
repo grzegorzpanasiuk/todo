@@ -31,7 +31,7 @@ public class TaskConsole implements CommandLineRunner {
     private final Scanner scanner;
     private final PrintStream output;
 
-    public TaskConsole(TaskService taskService, InputStream input, PrintStream output) {
+    TaskConsole(TaskService taskService, InputStream input, PrintStream output) {
         this.taskService = taskService;
         this.scanner = new Scanner(input);
         this.output = output;

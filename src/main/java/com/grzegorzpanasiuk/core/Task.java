@@ -12,7 +12,7 @@ public class Task {
     private boolean done;
     private Category category;
 
-    public Task(int id, String description) {
+    Task(int id, String description) {
         if (!isValidDescription(description)) {
             throw new IllegalArgumentException("Invalid description: '" + description + "'");
         }
@@ -36,7 +36,7 @@ public class Task {
         return Optional.ofNullable(category);
     }
 
-    public boolean markAsDone() {
+    boolean markAsDone() {
         if (isDone()) {
             return false;
         }
@@ -44,12 +44,12 @@ public class Task {
         return true;
     }
 
-    public void assignCategory(Category category) {
+    void assignCategory(Category category) {
         Objects.requireNonNull(category);
         this.category = category;
     }
 
-    public static boolean isValidDescription(String description) {
+    static boolean isValidDescription(String description) {
         return !isDescriptionBlank(description)
                 && !isDescriptionTooShort(description)
                 && !isDescriptionTooLong(description);
