@@ -2,6 +2,7 @@ package com.grzegorzpanasiuk;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.convention.TestBean;
 
 import java.io.ByteArrayInputStream;
@@ -12,6 +13,7 @@ import java.io.PrintStream;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
+@ActiveProfiles("console")
 public class TodoApplicationTest {
     private static final ByteArrayOutputStream SCREEN = new ByteArrayOutputStream();
 
