@@ -8,10 +8,6 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.bean.override.convention.TestBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.io.PrintStream;
-
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -26,21 +22,7 @@ class TaskControllerTest {
     TaskService taskService;
 
     @TestBean
-    InputStream consoleInput;
-
-    @TestBean
-    PrintStream consoleOutput;
-
-    @TestBean
     TaskRepository taskRepository;
-
-    static InputStream consoleInput() {
-        return InputStream.nullInputStream();
-    }
-
-    static PrintStream consoleOutput() {
-        return new PrintStream(OutputStream.nullOutputStream());
-    }
 
     static TaskRepository taskRepository() {
         return new TestTaskRepository();

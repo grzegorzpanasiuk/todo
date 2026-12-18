@@ -83,13 +83,13 @@ Konsola i serwer działają razem w jednym procesie i korzystają z tego samego 
 
 Każdy etap to osobna gałąź od `main` i osobny PR.
 
-1. **Pakiety `core`, `web`, `console`.** Samo przenoszenie, bez zmiany działania. `TodoConfiguration` rozdziela się na konfigurację rdzenia i konsoli. Typy używane przez konsolę (`MarkResult`, `DescriptionError`) staną się `public`.
-2. **Profile.** Domyślnie działa REST API bez konsoli. Profil `console` uruchamia konsolę bez serwera WWW (`spring.main.web-application-type=none`), więc proces kończy się po `EXIT`. Po profilach usunąć podmianę konsoli w `TaskControllerTest` i `TodoApplicationTest`.
+1. **Profile: zrobione** (gałąź `spring-profiles`, PR po scaleniu #13). Domyślnie działa REST API bez konsoli. Profil `console` uruchamia konsolę bez serwera WWW (`spring.main.web-application-type=none`), więc proces kończy się po `EXIT`. Beany konsoli przeniesione do `ConsoleConfiguration`. `TaskControllerTest` nie podmienia już konsoli; `TodoApplicationTest` działa z `@ActiveProfiles("console")` i sprawdza wyjście konsoli. Kolejność z pakietami zamieniona, żeby szybciej usunąć obejście z konsolą w testach.
+2. **Pakiety `core`, `web`, `console`.** Samo przenoszenie, bez zmiany działania. `ConsoleConfiguration` trafi do pakietu `console`. Typy używane przez konsolę (`MarkResult`, `DescriptionError`) staną się `public`.
 3. **`POST /tasks`.** Po profilach tryb REST nie ma jak dodać zadania, więc to następny endpoint. Interfejs repozytorium już jest (z review PR #13). Przed `POST` zostaje bezpieczeństwo wątków, bo zapisy przyjdą z wielu wątków Tomcata naraz. Przygotowanie danych w `TaskControllerTest` przejdzie z `TaskService` na `POST`, żeby test rozmawiał z aplikacją tylko przez HTTP (uwaga z review o CRUD).
 
 ## Tematy na później (kandydaci do `docs/learning-backlog.md`)
 
-- Bezpieczeństwo wątków `InMemoryTaskRepository`: z listy w pamięci korzystają teraz równocześnie wątek konsoli i wątki Tomcata. Wraca przed `POST /tasks` (etap 3 w „Dalszych etapach”).
-- Co się dzieje po `EXIT`: proces się nie kończy, bo Tomcat nadal działa. Rozwiążą to profile (etap 2).
+- Bezpieczeństwo wątków `InMemoryTaskRepository`: w trybie REST z listy w pamięci korzysta wiele wątków Tomcata naraz. Dopóki jest tylko `GET`, nikt nie zapisuje; problem wraca z `POST /tasks` (etap 3 w „Dalszych etapach”).
+- Co się dzieje po `EXIT`: proces się nie kończył, bo Tomcat nadal działał. Rozwiązane przez profile (etap 1).
 - Walidacja adnotacjami Springa (`@NotBlank`, `@Size`) a obecna walidacja w `Task` i `TaskService` (`Either`), przy kroku z `POST`.
 - Dedykowany mapper i MapStruct: kiedy warto.

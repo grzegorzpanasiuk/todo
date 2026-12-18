@@ -2,6 +2,7 @@ package com.grzegorzpanasiuk;
 
 import io.vavr.control.Either;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
@@ -11,6 +12,7 @@ import java.util.Optional;
 import java.util.Scanner;
 
 @Component
+@Profile("console")
 public class TaskConsole implements CommandLineRunner {
 
     private static final int DESCRIPTION_COLUMN_WIDTH = Task.MAX_DESCRIPTION_LENGTH;
