@@ -1,5 +1,8 @@
 package com.grzegorzpanasiuk;
 
+import com.grzegorzpanasiuk.core.Category;
+import com.grzegorzpanasiuk.core.TaskRepository;
+import com.grzegorzpanasiuk.core.TaskService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

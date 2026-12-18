@@ -1,5 +1,8 @@
 package com.grzegorzpanasiuk;
 
+import com.grzegorzpanasiuk.core.InMemoryTaskRepository;
+import com.grzegorzpanasiuk.core.Task;
+import com.grzegorzpanasiuk.core.TaskService;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;

@@ -1,5 +1,10 @@
 package com.grzegorzpanasiuk;
 
+import com.grzegorzpanasiuk.core.Category;
+import com.grzegorzpanasiuk.core.DescriptionError;
+import com.grzegorzpanasiuk.core.MarkResult;
+import com.grzegorzpanasiuk.core.Task;
+import com.grzegorzpanasiuk.core.TaskService;
 import io.vavr.control.Either;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;

@@ -1,4 +1,4 @@
-package com.grzegorzpanasiuk;
+package com.grzegorzpanasiuk.core;
 
 import java.util.ArrayList;
 import java.util.Collections;

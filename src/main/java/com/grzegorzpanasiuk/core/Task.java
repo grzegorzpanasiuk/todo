@@ -1,11 +1,11 @@
-package com.grzegorzpanasiuk;
+package com.grzegorzpanasiuk.core;
 
 import java.util.Objects;
 import java.util.Optional;
 
 public class Task {
-    static final int MIN_DESCRIPTION_LENGTH = 3;
-    static final int MAX_DESCRIPTION_LENGTH = 45;
+    public static final int MIN_DESCRIPTION_LENGTH = 3;
+    public static final int MAX_DESCRIPTION_LENGTH = 45;
 
     private final int id;
     private final String description;
