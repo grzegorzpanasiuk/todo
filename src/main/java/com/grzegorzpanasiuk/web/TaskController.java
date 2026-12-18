@@ -1,4 +1,4 @@
-package com.grzegorzpanasiuk;
+package com.grzegorzpanasiuk.web;
 
 import com.grzegorzpanasiuk.core.Task;
 import com.grzegorzpanasiuk.core.TaskService;
