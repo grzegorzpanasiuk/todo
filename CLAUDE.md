@@ -24,19 +24,30 @@ Właściciel uczy się na tym projekcie Javy, programowania obiektowego i dobryc
 
 ## Architektura
 
-Aplikacja na Spring Boot 4.2 (Java 25, Vavr 1.1) z dwoma trybami uruchomienia (profile Springa): domyślnie REST API bez konsoli, a z profilem `console` konsola bez serwera WWW (`application-console.properties`: `spring.main.web-application-type=none`). Oba tryby korzystają z tego samego `TaskService`. Warstwy w pakiecie `com.grzegorzpanasiuk`:
+Aplikacja na Spring Boot 4.2 (Java 25, Vavr 1.1) z dwoma trybami uruchomienia (profile Springa): domyślnie REST API bez konsoli, a z profilem `console` konsola bez serwera WWW (`application-console.properties`: `spring.main.web-application-type=none`). Oba tryby korzystają z tego samego `TaskService`. Pakiety pod `com.grzegorzpanasiuk`:
 
-- `TodoApplication`: punkt startowy (`@SpringBootApplication`), bez logiki.
+Korzeń:
+
+- `TodoApplication`: punkt startowy (`@SpringBootApplication`), bez logiki. Skanuje pakiety poniżej.
+
+`core` (domena, przypadki użycia, repozytorium):
+
 - `TodoConfiguration`: beany, których nie tworzy skanowanie: `TaskRepository` (implementacja `InMemoryTaskRepository.empty()`).
-- `ConsoleConfiguration` (`@Profile("console")`): `InputStream` i `PrintStream` konsoli. Beany strumieni mają `@Bean(destroyMethod = "")`, żeby zamknięcie kontekstu nie zamykało `System.in` i `System.out`.
-- `TaskConsole` (`CommandLineRunner`, `@Profile("console")`): interfejs. Czyta wejście, zamienia wyniki serwisu na komunikaty, wypisuje. Rozmawia tylko z `TaskService`.
-- `TaskController` (`@RestController`): drugi interfejs, REST API. `GET /tasks` zwraca listę zadań jako JSON. Zamienia `Task` na `TaskResponse` (rekord opisujący kształt JSON-a, brak kategorii → `null`) w prywatnej metodzie `toResponse`. Rozmawia tylko z `TaskService`.
 - `TaskService`: przypadki użycia (`add`, `findAll`, `delete`, `markAsDone`, `assignCategory`). Zwraca wyniki jako typy (`Either<List<DescriptionError>, Integer>`, `MarkResult`, `boolean`), nigdy gotowe teksty.
 - `TaskRepository`: interfejs repozytorium (umowa: `add`, `findAll`, `findById`, `deleteById`), bez reguł biznesowych. Serwis zależy tylko od niego.
 - `InMemoryTaskRepository`: jedyna implementacja, lista w pamięci.
 - `Task`: domena, reguły pojedynczego zadania (walidacja opisu, `markAsDone`, kategoria: można ją zmienić, ale nie można jej odpiąć).
 
-Zasady: interfejs → serwis → repozytorium, nigdy z pominięciem warstwy. Wejście od użytkownika jest przycinane (`trim`) raz, na granicy, w `TaskConsole`. Zależności tylko przez konstruktor.
+`web` (REST API):
+
+- `TaskController` (`@RestController`): drugi interfejs, REST API. `GET /tasks` zwraca listę zadań jako JSON. Zamienia `Task` na `TaskResponse` (rekord opisujący kształt JSON-a, brak kategorii → `null`) w prywatnej metodzie `toResponse`. Rozmawia tylko z `TaskService`.
+
+`console` (profil `console`):
+
+- `ConsoleConfiguration` (`@Profile("console")`): `InputStream` i `PrintStream` konsoli. Beany strumieni mają `@Bean(destroyMethod = "")`, żeby zamknięcie kontekstu nie zamykało `System.in` i `System.out`.
+- `TaskConsole` (`CommandLineRunner`, `@Profile("console")`): interfejs. Czyta wejście, zamienia wyniki serwisu na komunikaty, wypisuje. Rozmawia tylko z `TaskService`.
+
+Zasady: interfejs → serwis → repozytorium, nigdy z pominięciem warstwy. `web` i `console` zależą od `core`, nigdy odwrotnie, i nie zależą od siebie nawzajem. W `core` `public` jest tylko to, czego używają interfejsy (API rdzenia); szczegóły zostają package-private. Wejście od użytkownika jest przycinane (`trim`) raz, na granicy, w `TaskConsole`. Zależności tylko przez konstruktor.
 
 ## Testy
 
@@ -45,6 +56,7 @@ Zasady: interfejs → serwis → repozytorium, nigdy z pominięciem warstwy. Wej
 - `DefaultProfileTest` sprawdza, że w trybie domyślnym (REST) nie ma beana `TaskConsole`.
 - `TaskControllerTest` (`@SpringBootTest` + `@AutoConfigureMockMvc`) sprawdza status i pola JSON (`jsonPath`) na pełnym kontekście aplikacji w trybie domyślnym. Przez `@TestBean` podmienia repozytorium na `TestTaskRepository`, które jest czyszczone w `@BeforeEach`. Kontekst buduje się raz, a testy nie zależą od kolejności. Id zadań test bierze z wyniku `add()`, a nie zakłada ich wartości.
 - Dublery testowe (np. `TestTaskRepository`: delegacja do `InMemoryTaskRepository` + `deleteAll()`) leżą w `src/test`. Kod produkcyjny nie dostaje metod potrzebnych tylko testom.
+- Testy leżą w tych samych pakietach co testowane klasy (dostęp do elementów package-private). Testy całej aplikacji (`TodoApplicationTest`, `DefaultProfileTest`) są w korzeniu; `TestTaskRepository` leży w `web`, obok jedynego użytkownika.
 - Testy jednostkowe tworzą obiekty przez `new`, bez Springa.
 - Gdy test powstaje po kodzie (przenoszenie istniejącego zachowania), sprawdź go próbą mutacyjną: celowo zepsuj kod, uruchom wszystkie testy, przywróć.
 
