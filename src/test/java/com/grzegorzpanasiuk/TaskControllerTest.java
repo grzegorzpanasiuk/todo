@@ -1,10 +1,10 @@
 package com.grzegorzpanasiuk;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.bean.override.convention.TestBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -18,7 +18,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class TaskControllerTest {
 
     @Autowired
@@ -32,12 +31,24 @@ class TaskControllerTest {
     @TestBean
     PrintStream consoleOutput;
 
+    @TestBean
+    TaskRepository taskRepository;
+
     static InputStream consoleInput() {
         return InputStream.nullInputStream();
     }
 
     static PrintStream consoleOutput() {
         return new PrintStream(OutputStream.nullOutputStream());
+    }
+
+    static TaskRepository taskRepository() {
+        return new TestTaskRepository();
+    }
+
+    @BeforeEach
+    void deleteAllTasks() {
+        ((TestTaskRepository) taskRepository).deleteAll();
     }
 
     @Test
