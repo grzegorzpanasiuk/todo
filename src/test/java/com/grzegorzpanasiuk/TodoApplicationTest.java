@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
 @ActiveProfiles("console")
-public class TodoApplicationTest {
+class TodoApplicationTest {
     private static final ByteArrayOutputStream SCREEN = new ByteArrayOutputStream();
 
     @TestBean

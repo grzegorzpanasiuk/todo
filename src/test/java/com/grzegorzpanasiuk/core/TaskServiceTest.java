@@ -1,4 +1,4 @@
-package com.grzegorzpanasiuk;
+package com.grzegorzpanasiuk.core;
 
 import io.vavr.control.Either;
 import org.junit.jupiter.api.Test;
@@ -13,14 +13,14 @@ class TaskServiceTest {
     private final TaskService taskService = new TaskService(InMemoryTaskRepository.empty());
 
     @Test
-    public void add_emptyDescription_returnsBlankAndTooShortErrors() {
+    void add_emptyDescription_returnsBlankAndTooShortErrors() {
         List<DescriptionError> errors = taskService.add("").getLeft();
 
         assertEquals(List.of(DescriptionError.BLANK, DescriptionError.TOO_SHORT), errors);
     }
 
     @Test
-    public void add_tooShortDescription_returnsOnlyTooShortError() {
+    void add_tooShortDescription_returnsOnlyTooShortError() {
         String tooShort = "a".repeat(Task.MIN_DESCRIPTION_LENGTH - 1);
 
         List<DescriptionError> errors = taskService.add(tooShort).getLeft();
@@ -29,7 +29,7 @@ class TaskServiceTest {
     }
 
     @Test
-    public void add_tooLongDescription_returnsOnlyTooLongError() {
+    void add_tooLongDescription_returnsOnlyTooLongError() {
         String tooLong = "a".repeat(Task.MAX_DESCRIPTION_LENGTH + 1);
 
         List<DescriptionError> errors = taskService.add(tooLong).getLeft();
@@ -38,14 +38,14 @@ class TaskServiceTest {
     }
 
     @Test
-    public void add_emptyDescription_doesNotStoreTask() {
+    void add_emptyDescription_doesNotStoreTask() {
         taskService.add("");
 
         assertTrue(taskService.findAll().isEmpty());
     }
 
     @Test
-    public void add_validDescription_storesTaskAndReturnsItsId() {
+    void add_validDescription_storesTaskAndReturnsItsId() {
         String description = "Learn Java";
 
         Either<List<DescriptionError>, Integer> result = taskService.add(description);
@@ -57,7 +57,7 @@ class TaskServiceTest {
     }
 
     @Test
-    public void findAll_afterAdd_returnsAddedTask() {
+    void findAll_afterAdd_returnsAddedTask() {
         String description = "Learn Java";
         taskService.add(description);
 
@@ -68,7 +68,7 @@ class TaskServiceTest {
     }
 
     @Test
-    public void delete_existingTask_removesItAndReturnsTrue() {
+    void delete_existingTask_removesItAndReturnsTrue() {
         int id = taskService.add("Learn Java").get();
 
         boolean deleted = taskService.delete(id);
@@ -78,14 +78,14 @@ class TaskServiceTest {
     }
 
     @Test
-    public void delete_nonExistentTask_returnsFalse() {
+    void delete_nonExistentTask_returnsFalse() {
         boolean deleted = taskService.delete(1);
 
         assertFalse(deleted);
     }
 
     @Test
-    public void markAsDone_notDoneTask_marksItAndReturnsMarked() {
+    void markAsDone_notDoneTask_marksItAndReturnsMarked() {
         int id = taskService.add("Learn Java").get();
 
         MarkResult markResult = taskService.markAsDone(id);
@@ -95,7 +95,7 @@ class TaskServiceTest {
     }
 
     @Test
-    public void markAsDone_alreadyDoneTask_returnsAlreadyDone() {
+    void markAsDone_alreadyDoneTask_returnsAlreadyDone() {
         int id = taskService.add("Learn Java").get();
         taskService.markAsDone(id);
 
@@ -105,7 +105,7 @@ class TaskServiceTest {
     }
 
     @Test
-    public void markAsDone_nonExistentTask_returnsNotFound() {
+    void markAsDone_nonExistentTask_returnsNotFound() {
         int id = taskService.add("Learn Java").get();
 
         MarkResult markResult = taskService.markAsDone(id + 1);
@@ -114,7 +114,7 @@ class TaskServiceTest {
     }
 
     @Test
-    public void assignCategory_existingTask_setsCategoryAndReturnsTrue() {
+    void assignCategory_existingTask_setsCategoryAndReturnsTrue() {
         int id = taskService.add("Learn Java").get();
 
         boolean categoryAssigned = taskService.assignCategory(id, Category.WORK);
@@ -124,7 +124,7 @@ class TaskServiceTest {
     }
 
     @Test
-    public void assignCategory_nonExistentTask_returnsFalse() {
+    void assignCategory_nonExistentTask_returnsFalse() {
         int id = taskService.add("Learn Java").get();
 
         boolean categoryAssigned = taskService.assignCategory(id + 1, Category.WORK);

@@ -104,6 +104,12 @@ Kategorie: [Spring Boot](#spring-boot) · [Testy](#testy) · [Java](#java) · [P
 - **Od czego zacząć:** JUnit User Guide, „Assertions” i „Parameterized Tests”; dokumentacja AssertJ
 - **Status:** do zgłębienia
 
+### Testy architektury (ArchUnit)
+- **Skąd:** podział na pakiety `core`, `web`, `console`; kompilator pilnuje widoczności (`public` / package-private), ale nie kierunku zależności między pakietami
+- **Po co:** reguły architektury zapisane jako testy, np. „żadna klasa z `core` nie zależy od `web` ani `console`”, „`web` i `console` nie zależą od siebie”. Złamanie zasady czerwieni `mvn test`, zamiast przejść niezauważone. Kandydat na mały PR zaraz po pakietach
+- **Od czego zacząć:** archunit.org, „User Guide” (rozdziały o `noClasses()` i `layeredArchitecture()`); zależność testowa `com.tngtech.archunit:archunit-junit5`
+- **Status:** do zgłębienia
+
 ---
 
 ## Java
