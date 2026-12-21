@@ -100,4 +100,21 @@ class TaskControllerTest {
                 .andExpect(jsonPath("$[0].id").value(id))
                 .andExpect(jsonPath("$[0].description").value("Learn Java"));
     }
+
+    @Test
+    void addTask_emptyDescription_returnsBadRequestWithErrors() throws Exception {
+        mockMvc.perform(post("/tasks")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"description": ""}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.timestamp").isString())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.errors.length()").value(2))
+                .andExpect(jsonPath("$.errors[0].field").value("description"))
+                .andExpect(jsonPath("$.errors[0].code").value("BLANK"))
+                .andExpect(jsonPath("$.errors[1].field").value("description"))
+                .andExpect(jsonPath("$.errors[1].code").value("TOO_SHORT"));
+    }
 }
