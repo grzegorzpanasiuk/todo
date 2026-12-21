@@ -48,7 +48,7 @@ class TaskControllerTest {
 
     @Test
     void getTasks_oneTask_returnsTaskAsJson() throws Exception {
-        int id = taskService.add("Learn Java").get().getId();
+        int id = addTask("Learn Java");
 
         mockMvc.perform(get("/tasks"))
                 .andExpect(status().isOk())
@@ -61,7 +61,7 @@ class TaskControllerTest {
 
     @Test
     void getTasks_doneTaskWithCategory_returnsDoneAndCategory() throws Exception {
-        int id = taskService.add("Learn Java").get().getId();
+        int id = addTask("Learn Java");
         taskService.markAsDone(id);
         taskService.assignCategory(id, Category.WORK);
 
@@ -87,13 +87,7 @@ class TaskControllerTest {
 
     @Test
     void addTask_validDescription_storesTaskWithReturnedId() throws Exception {
-        String responseBody = mockMvc.perform(post("/tasks")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"description": "Learn Java"}
-                                """))
-                .andReturn().getResponse().getContentAsString();
-        int id = JsonPath.read(responseBody, "$.id");
+        int id = addTask("Learn Java");
 
         mockMvc.perform(get("/tasks"))
                 .andExpect(jsonPath("$.length()").value(1))
@@ -137,5 +131,15 @@ class TaskControllerTest {
                 .andExpect(jsonPath("$.errors.length()").value(2))
                 .andExpect(jsonPath("$.errors[0].code").value("BLANK"))
                 .andExpect(jsonPath("$.errors[1].code").value("TOO_SHORT"));
+    }
+
+    private int addTask(String description) throws Exception {
+        String responseBody = mockMvc.perform(post("/tasks")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"description": "%s"}
+                                """.formatted(description)))
+                .andReturn().getResponse().getContentAsString();
+        return JsonPath.read(responseBody, "$.id");
     }
 }
