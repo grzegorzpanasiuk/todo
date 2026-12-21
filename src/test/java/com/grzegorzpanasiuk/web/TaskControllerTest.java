@@ -127,4 +127,15 @@ class TaskControllerTest {
                                 """))
                 .andExpect(jsonPath("$.description").value("Learn Java"));
     }
+
+    @Test
+    void addTask_missingDescription_returnsBadRequestWithErrors() throws Exception {
+        mockMvc.perform(post("/tasks")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.length()").value(2))
+                .andExpect(jsonPath("$.errors[0].code").value("BLANK"))
+                .andExpect(jsonPath("$.errors[1].code").value("TOO_SHORT"));
+    }
 }

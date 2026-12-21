@@ -32,7 +32,8 @@ class TaskController {
 
     @PostMapping("/tasks")
     ResponseEntity<?> addTask(@RequestBody AddTaskRequest request) {
-        Either<List<DescriptionError>, Task> result = taskService.add(request.description().trim());
+        String description = request.description() == null ? "" : request.description().trim();
+        Either<List<DescriptionError>, Task> result = taskService.add(description);
         if (result.isLeft()) {
             return ResponseEntity
                     .badRequest()
