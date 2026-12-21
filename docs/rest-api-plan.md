@@ -1,7 +1,7 @@
 # Plan: pierwszy endpoint REST API (`GET /tasks`)
 
 Data: 2026-12-13
-Aktualizacja: 2026-12-16 (plan dopasowany do realizacji), 2026-12-18 (zmiany po review PR #13)
+Aktualizacja: 2026-12-16 (plan dopasowany do realizacji), 2026-12-18 (zmiany po review PR #13), 2026-12-21 (`POST /tasks`)
 
 ## Cel
 
@@ -85,18 +85,18 @@ Każdy etap to osobna gałąź od `main` i osobny PR.
 
 1. **Profile: zrobione** (gałąź `spring-profiles`, PR po scaleniu #13). Domyślnie działa REST API bez konsoli. Profil `console` uruchamia konsolę bez serwera WWW (`spring.main.web-application-type=none`), więc proces kończy się po `EXIT`. Beany konsoli przeniesione do `ConsoleConfiguration`. `TaskControllerTest` nie podmienia już konsoli; `TodoApplicationTest` działa z `@ActiveProfiles("console")` i sprawdza wyjście konsoli. Kolejność z pakietami zamieniona, żeby szybciej usunąć obejście z konsolą w testach.
 2. **Pakiety `core`, `web`, `console`: zrobione** (gałąź `package-structure`, PR po scaleniu #14). Trzy commity przenoszące, każdy osobno zielony: najpierw `core` (z potrzebnymi zmianami na `public`: `DescriptionError`, `MarkResult`, metody `TaskService`, `Category.fromText`, stałe długości opisu w `Task`), potem `web` i `console` (same przeniesienia). Reguły zależności między pakietami mogą pilnować testy ArchUnit (backlog).
-3. **`POST /tasks`.** Po profilach tryb REST nie ma jak dodać zadania, więc to następny endpoint. Interfejs repozytorium już jest (z review PR #13). Przed `POST` zostaje bezpieczeństwo wątków, bo zapisy przyjdą z wielu wątków Tomcata naraz: `synchronized` na metodach `InMemoryTaskRepository` i `List.copyOf` w `findAll` (jedna blokada obejmuje `nextId` i listę; kolekcje współbieżne z `AtomicInteger` też byłyby poprawne, ale to dwa mechanizmy zamiast jednego). Bez testu współbieżności (temat w backlogu). Przygotowanie danych w `TaskControllerTest` przejdzie z `TaskService` na `POST`, żeby test rozmawiał z aplikacją tylko przez HTTP (uwaga z review o CRUD). Decyzje:
+3. **`POST /tasks`: zrobione** (gałąź `add-task-endpoint`, PR po scaleniu #15). Po profilach tryb REST nie ma jak dodać zadania, więc to następny endpoint. Interfejs repozytorium już jest (z review PR #13). Przed `POST` zostaje bezpieczeństwo wątków, bo zapisy przyjdą z wielu wątków Tomcata naraz: `synchronized` na metodach `InMemoryTaskRepository` i `List.copyOf` w `findAll` (jedna blokada obejmuje `nextId` i listę; kolekcje współbieżne z `AtomicInteger` też byłyby poprawne, ale to dwa mechanizmy zamiast jednego). Bez testu współbieżności (temat w backlogu). Przygotowanie danych w `TaskControllerTest` przeszło z `TaskService` na `POST`, żeby test rozmawiał z aplikacją przez HTTP (uwaga z review o CRUD); oznaczanie i kategoria zostają przez serwis, dopóki nie mają endpointów. Decyzje:
    - **Sukces: `201 Created` i całe zadanie (`TaskResponse`)**, jak w API produkcyjnych: klient od razu widzi, co zapisano (id, `done`, przycięty opis). Wymaga, żeby `TaskService.add` i `TaskRepository.add` zwracały `Task` zamiast id (osobny commit `refactor:` przed endpointem).
    - **Bez nagłówka `Location`**, dopóki nie ma `GET /tasks/{id}`: wskazywałby adres, który zwraca `404`.
    - **`trim` w kontrolerze**: ta sama zasada co w konsoli, wejście przycinane raz, na granicy.
    - **Brak opisu (`{}` lub `null`) traktowany jak `""`**: serwis zwraca `BLANK` i `TOO_SHORT`, klient dostaje `400` zamiast `500` z `NullPointerException`. Reguły zostają w domenie, format błędu jest jeden.
    - **Za krótki lub za długi opis (po `trim`)**: błędy `TOO_SHORT` / `TOO_LONG` z serwisu, odpowiedź `400`. Kontroler nie powtarza reguł, tylko zamienia wynik serwisu na status. Bean Validation (`@NotBlank`) świadomie pominięte (Tematy na później).
-   - Format odpowiedzi `400` do ustalenia w kroku z błędami.
+   - **Format odpowiedzi `400`**: `{"timestamp": "...", "status": 400, "errors": [{"field": "description", "code": "BLANK"}, ...]}` (rekordy `ErrorResponse` i `ValidationError`). Kody z `DescriptionError` zamiast tekstów: komunikaty to prezentacja, zostają w konsoli. `field` przy każdym błędzie, bo kiedyś błędy mogą dotyczyć różnych pól. Rozważone i odrzucone: `ProblemDetail` (RFC 9457) i domyślny format Spring Boot z `message`. Błędy samego Springa (np. niepoprawny JSON) zostają w domyślnym formacie Boot (`timestamp`, `status`, `error`, `path`).
 4. **Endpointy zmieniające zadanie (oznaczanie, kategoria): najpierw luka wątkowa w `Task`.** `findById` zwraca obiekt `Task` z listy, a `TaskService.markAsDone` i `assignCategory` zmieniają go poza repozytorium, więc poza blokadą. Dwa równoległe żądania mogą wtedy np. oba dostać `MARKED`. Dopóki zmiany przychodzą tylko z konsoli (osobny tryb, jeden wątek), nie szkodzi. Możliwe rozwiązanie: niezmienny `Task` i zapis nowej wersji przez repozytorium.
 
 ## Tematy na później (kandydaci do `docs/learning-backlog.md`)
 
-- Bezpieczeństwo wątków `InMemoryTaskRepository`: w trybie REST z listy w pamięci korzysta wiele wątków Tomcata naraz. Dopóki jest tylko `GET`, nikt nie zapisuje; problem wraca z `POST /tasks` (etap 3 w „Dalszych etapach”).
+- Bezpieczeństwo wątków `InMemoryTaskRepository`: w trybie REST z listy w pamięci korzysta wiele wątków Tomcata naraz. Dopóki jest tylko `GET`, nikt nie zapisuje; problem wraca z `POST /tasks` (etap 3 w „Dalszych etapach”). Rozwiązane w etapie 3 (`synchronized`); zostaje luka w `Task` (etap 4).
 - Co się dzieje po `EXIT`: proces się nie kończył, bo Tomcat nadal działał. Rozwiązane przez profile (etap 1).
 - Walidacja adnotacjami Springa (`@NotBlank`, `@Size`) a obecna walidacja w `Task` i `TaskService` (`Either`), przy kroku z `POST`.
 - Dedykowany mapper i MapStruct: kiedy warto.

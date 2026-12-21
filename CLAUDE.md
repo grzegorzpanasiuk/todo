@@ -33,28 +33,28 @@ Korzeń:
 `core` (domena, przypadki użycia, repozytorium):
 
 - `TodoConfiguration`: beany, których nie tworzy skanowanie: `TaskRepository` (implementacja `InMemoryTaskRepository.empty()`).
-- `TaskService`: przypadki użycia (`add`, `findAll`, `delete`, `markAsDone`, `assignCategory`). Zwraca wyniki jako typy (`Either<List<DescriptionError>, Integer>`, `MarkResult`, `boolean`), nigdy gotowe teksty.
+- `TaskService`: przypadki użycia (`add`, `findAll`, `delete`, `markAsDone`, `assignCategory`). Zwraca wyniki jako typy (`Either<List<DescriptionError>, Task>`, `MarkResult`, `boolean`), nigdy gotowe teksty.
 - `TaskRepository`: interfejs repozytorium (umowa: `add`, `findAll`, `findById`, `deleteById`), bez reguł biznesowych. Serwis zależy tylko od niego.
-- `InMemoryTaskRepository`: jedyna implementacja, lista w pamięci.
+- `InMemoryTaskRepository`: jedyna implementacja, lista w pamięci. Metody są `synchronized` (żądania REST przychodzą z wielu wątków), a `findAll` zwraca kopię listy. Zmiany w samym `Task` (`markAsDone`, `assignCategory`) nie są chronione blokadą; do rozwiązania przed endpointami, które je wywołają (`docs/rest-api-plan.md`, „Dalsze etapy”).
 - `Task`: domena, reguły pojedynczego zadania (walidacja opisu, `markAsDone`, kategoria: można ją zmienić, ale nie można jej odpiąć).
 
 `web` (REST API):
 
-- `TaskController` (`@RestController`): drugi interfejs, REST API. `GET /tasks` zwraca listę zadań jako JSON. Zamienia `Task` na `TaskResponse` (rekord opisujący kształt JSON-a, brak kategorii → `null`) w prywatnej metodzie `toResponse`. Rozmawia tylko z `TaskService`.
+- `TaskController` (`@RestController`): drugi interfejs, REST API. `GET /tasks` zwraca listę zadań jako JSON. `POST /tasks` przyjmuje `AddTaskRequest` (`{"description": "..."}`), przycina opis (brak opisu → `""`) i zwraca `201` z dodanym zadaniem albo `400` z `ErrorResponse` (`timestamp`, `status`, `errors`: lista `ValidationError` z polami `field` i `code`). Zamienia `Task` na `TaskResponse` (rekord opisujący kształt JSON-a, brak kategorii → `null`) w prywatnej metodzie `toResponse`, a błędy serwisu na `ErrorResponse` w `toErrorResponse`. Rozmawia tylko z `TaskService`.
 
 `console` (profil `console`):
 
 - `ConsoleConfiguration` (`@Profile("console")`): `InputStream` i `PrintStream` konsoli. Beany strumieni mają `@Bean(destroyMethod = "")`, żeby zamknięcie kontekstu nie zamykało `System.in` i `System.out`.
 - `TaskConsole` (`CommandLineRunner`, `@Profile("console")`): interfejs. Czyta wejście, zamienia wyniki serwisu na komunikaty, wypisuje. Rozmawia tylko z `TaskService`.
 
-Zasady: interfejs → serwis → repozytorium, nigdy z pominięciem warstwy. `web` i `console` zależą od `core`, nigdy odwrotnie, i nie zależą od siebie nawzajem. W `core` `public` jest tylko to, czego używają interfejsy (API rdzenia); szczegóły zostają package-private. Wejście od użytkownika jest przycinane (`trim`) raz, na granicy, w `TaskConsole`. Zależności tylko przez konstruktor.
+Zasady: interfejs → serwis → repozytorium, nigdy z pominięciem warstwy. `web` i `console` zależą od `core`, nigdy odwrotnie, i nie zależą od siebie nawzajem. W `core` `public` jest tylko to, czego używają interfejsy (API rdzenia); szczegóły zostają package-private. Wejście od użytkownika jest przycinane (`trim`) raz, na granicy: w `TaskConsole` i w `TaskController`. Zależności tylko przez konstruktor.
 
 ## Testy
 
 - `TaskConsoleTest` zawiera testy scenariuszy (`run_…`): wejście jako tekst, porównanie całego wyjścia konsoli. Pilnują zachowania widocznego dla użytkownika podczas refaktoryzacji.
 - `TodoApplicationTest` to test dymny trybu konsoli (`@ActiveProfiles("console")`): przez `@TestBean` podaje konsoli wejście, przechwytuje jej wyjście i sprawdza, że dodane zadanie zostało wypisane.
 - `DefaultProfileTest` sprawdza, że w trybie domyślnym (REST) nie ma beana `TaskConsole`.
-- `TaskControllerTest` (`@SpringBootTest` + `@AutoConfigureMockMvc`) sprawdza status i pola JSON (`jsonPath`) na pełnym kontekście aplikacji w trybie domyślnym. Przez `@TestBean` podmienia repozytorium na `TestTaskRepository`, które jest czyszczone w `@BeforeEach`. Kontekst buduje się raz, a testy nie zależą od kolejności. Id zadań test bierze z wyniku `add()`, a nie zakłada ich wartości.
+- `TaskControllerTest` (`@SpringBootTest` + `@AutoConfigureMockMvc`) sprawdza status i pola JSON (`jsonPath`) na pełnym kontekście aplikacji w trybie domyślnym. Przez `@TestBean` podmienia repozytorium na `TestTaskRepository`, które jest czyszczone w `@BeforeEach`. Kontekst buduje się raz, a testy nie zależą od kolejności. Zadania tworzy przez `POST /tasks` (metoda pomocnicza `addTask` zwraca id z odpowiedzi), a nie zakłada wartości id. Przez `TaskService` tylko oznacza zadania i przypisuje kategorie, bo te operacje nie mają jeszcze endpointów.
 - Dublery testowe (np. `TestTaskRepository`: delegacja do `InMemoryTaskRepository` + `deleteAll()`) leżą w `src/test`. Kod produkcyjny nie dostaje metod potrzebnych tylko testom.
 - Testy leżą w tych samych pakietach co testowane klasy (dostęp do elementów package-private). Testy całej aplikacji (`TodoApplicationTest`, `DefaultProfileTest`) są w korzeniu; `TestTaskRepository` leży w `web`, obok jedynego użytkownika.
 - Testy jednostkowe tworzą obiekty przez `new`, bez Springa.
@@ -71,7 +71,8 @@ mvn test -Dtest='TaskServiceTest'            # uruchamia jedną klasę testową
 mvn test -Dtest='TaskServiceTest#add_emptyDescription_returnsBlankAndTooShortErrors'  # uruchamia jedną metodę testową
 mvn spring-boot:run                          # uruchamia REST API (tryb domyślny) bez budowania jara; zatrzymanie Ctrl+C
 mvn spring-boot:run -Dspring-boot.run.profiles=console  # uruchamia konsolę (bez serwera WWW); kończy się po EXIT
-curl -i localhost:8080/tasks                 # REST API (gdy działa tryb domyślny)
+curl -i localhost:8080/tasks                 # REST API: lista zadań (gdy działa tryb domyślny)
+curl -i -X POST localhost:8080/tasks -H 'Content-Type: application/json' -d '{"description": "Learn Java"}'  # REST API: dodanie zadania
 mvn package                                  # buduje target/todo-1.0-SNAPSHOT.jar (wykonywalny jar Spring Boot z bibliotekami)
 java -jar target/todo-1.0-SNAPSHOT.jar       # uruchamia REST API z jara (po mvn package)
 java -jar target/todo-1.0-SNAPSHOT.jar --spring.profiles.active=console  # uruchamia konsolę z jara
