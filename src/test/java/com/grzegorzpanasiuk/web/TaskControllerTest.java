@@ -117,4 +117,14 @@ class TaskControllerTest {
                 .andExpect(jsonPath("$.errors[1].field").value("description"))
                 .andExpect(jsonPath("$.errors[1].code").value("TOO_SHORT"));
     }
+
+    @Test
+    void addTask_descriptionWithSurroundingSpaces_returnsTrimmedDescription() throws Exception {
+        mockMvc.perform(post("/tasks")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"description": "  Learn Java   "}
+                                """))
+                .andExpect(jsonPath("$.description").value("Learn Java"));
+    }
 }
