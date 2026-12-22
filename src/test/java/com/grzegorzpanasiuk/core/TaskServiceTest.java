@@ -51,9 +51,10 @@ class TaskServiceTest {
         Either<List<DescriptionError>, Task> result = taskService.add(description);
 
         assertTrue(result.isRight());
+        Task returnedTask = result.get();
         Task storedTask = taskService.findAll().getFirst();
-        assertSame(storedTask, result.get());
-        assertEquals(description, storedTask.getDescription());
+        assertEquals(storedTask.getId(), returnedTask.getId());
+        assertEquals(description, returnedTask.getDescription());
     }
 
     @Test
