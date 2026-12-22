@@ -80,7 +80,9 @@ class TaskServiceTest {
 
     @Test
     void delete_nonExistentTask_returnsFalse() {
-        boolean deleted = taskService.delete(1);
+        int id = taskService.add("Learn Java").get().getId();
+
+        boolean deleted = taskService.delete(id + 1);
 
         assertFalse(deleted);
     }
