@@ -40,14 +40,14 @@ Korzeń:
 
 `web` (REST API):
 
-- `TaskController` (`@RestController`): drugi interfejs, REST API. `GET /tasks` zwraca listę zadań jako JSON. `POST /tasks` przyjmuje `AddTaskRequest` (`{"description": "..."}`), przycina opis (brak opisu → `""`) i zwraca `201` z dodanym zadaniem albo `400` z `ErrorResponse` (`timestamp`, `status`, `errors`: lista `ValidationError` z polami `field` i `code`). Zamienia `Task` na `TaskResponse` (rekord opisujący kształt JSON-a, brak kategorii → `null`) w prywatnej metodzie `toResponse`, a błędy serwisu na `ErrorResponse` w `toErrorResponse`. Rozmawia tylko z `TaskService`.
+- `TaskController` (`@RestController`): drugi interfejs, REST API. `GET /tasks` zwraca listę zadań jako JSON. `POST /tasks` przyjmuje `AddTaskRequest` (`{"description": "..."}`; konstruktor kompaktowy rekordu przycina opis, a brak opisu zamienia na `""`) i zwraca `201` z dodanym zadaniem albo `400` z `ErrorResponse` (`status`, `errors`: lista `ValidationError` z polami `field` i `code`). Zamienia `Task` na `TaskResponse` (rekord opisujący kształt JSON-a, brak kategorii → `null`) w prywatnej metodzie `toResponse`, a błędy serwisu na `ErrorResponse` w `toErrorResponse`. Rozmawia tylko z `TaskService`.
 
 `console` (profil `console`):
 
 - `ConsoleConfiguration` (`@Profile("console")`): `InputStream` i `PrintStream` konsoli. Beany strumieni mają `@Bean(destroyMethod = "")`, żeby zamknięcie kontekstu nie zamykało `System.in` i `System.out`.
 - `TaskConsole` (`CommandLineRunner`, `@Profile("console")`): interfejs. Czyta wejście, zamienia wyniki serwisu na komunikaty, wypisuje. Rozmawia tylko z `TaskService`.
 
-Zasady: interfejs → serwis → repozytorium, nigdy z pominięciem warstwy. `web` i `console` zależą od `core`, nigdy odwrotnie, i nie zależą od siebie nawzajem. W `core` `public` jest tylko to, czego używają interfejsy (API rdzenia); szczegóły zostają package-private. Wejście od użytkownika jest przycinane (`trim`) raz, na granicy: w `TaskConsole` i w `TaskController`. Zależności tylko przez konstruktor.
+Zasady: interfejs → serwis → repozytorium, nigdy z pominięciem warstwy. `web` i `console` zależą od `core`, nigdy odwrotnie, i nie zależą od siebie nawzajem. W `core` `public` jest tylko to, czego używają interfejsy (API rdzenia); szczegóły zostają package-private. Wejście od użytkownika jest przycinane (`trim`) raz, na granicy: w `TaskConsole` i w `AddTaskRequest`. Zależności tylko przez konstruktor.
 
 ## Testy
 
