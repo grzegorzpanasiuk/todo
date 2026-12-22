@@ -106,7 +106,6 @@ class TaskControllerTest {
                                 {"description": ""}
                                 """))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.timestamp").isString())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.errors", containsInAnyOrder(
                         Map.of("field", "description", "code", "BLANK"),

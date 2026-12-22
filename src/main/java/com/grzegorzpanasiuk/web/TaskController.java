@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.time.Instant;
 import java.util.List;
 
 @RestController
@@ -55,6 +54,6 @@ class TaskController {
         List<ValidationError> validationErrors = errors.stream()
                 .map(error -> new ValidationError("description", error))
                 .toList();
-        return new ErrorResponse(Instant.now(), HttpStatus.BAD_REQUEST.value(), validationErrors);
+        return new ErrorResponse(HttpStatus.BAD_REQUEST.value(), validationErrors);
     }
 }
