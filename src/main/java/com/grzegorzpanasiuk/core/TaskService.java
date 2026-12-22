@@ -27,6 +27,7 @@ public class TaskService {
         return taskRepository.findAll();
     }
 
+    /** @return {@code true} if the task was removed, {@code false} if no task has this id */
     public boolean delete(int id) {
         return taskRepository.deleteById(id);
     }
