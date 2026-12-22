@@ -184,6 +184,12 @@ Kategorie: [Spring Boot](#spring-boot) · [Testy](#testy) · [Java](#java) · [P
 - **Od czego zacząć:** Martin Fowler, „Refactoring” (2. wydanie): „Remove Flag Argument”, „Extract Function”, zapachy „Long Function” i „Duplicated Code”
 - **Status:** do zgłębienia
 
+### Rekordy decyzji architektonicznych (ADR)
+- **Skąd:** review PR #16 (Wojtek, Slack): przy wyborze `synchronized` opisać nie tylko efekt, ale też proces decyzyjny i rozważone alternatywy. Pierwszy ADR: `docs/adr/0001-thread-safety-of-in-memory-repository.md`
+- **Po co:** kiedy decyzja zasługuje na ADR, jakie sekcje (kontekst, czynniki, rozważone opcje, decyzja, konsekwencje), statusy (proponowana, zaakceptowana, zastąpiona) i jak zastąpić starą decyzję nową
+- **Od czego zacząć:** adr.github.io (szablony MADR i Michaela Nygarda); Michael Nygard, „Documenting Architecture Decisions” (2011)
+- **Status:** w trakcie (2026-12-22: pierwszy ADR)
+
 ---
 
 ## Git i narzędzia
@@ -232,6 +238,12 @@ Kategorie: [Spring Boot](#spring-boot) · [Testy](#testy) · [Java](#java) · [P
 - **Skąd:** projekt ćwiczeniowy: `DispatcherServlet` inicjalizowany przy pierwszym żądaniu, `@RestController` = `@Controller` + `@ResponseBody`
 - **Po co:** jak żądanie trafia do metody kontrolera, wiązanie parametrów (`@PathVariable`, `@RequestParam`), model i widok
 - **Od czego zacząć:** dokumentacja Spring Framework, „Spring Web MVC” → „DispatcherServlet”
+- **Status:** w trakcie (2026-12-21: droga żądania `POST /tasks` w logach `DEBUG`, czym jest MockMvc, zamiana JSON-a na rekord przez `@RequestBody`; zostało: `@PathVariable`, `@RequestParam`, `@ExceptionHandler`)
+
+### Konfiguracja Jacksona (JSON ↔ obiekty)
+- **Skąd:** `POST /tasks`: nieznane pola są ignorowane, `"Description"` (wielka litera) daje `BLANK` zamiast błędu o nieznanym polu, a `{"description": 12345}` zapisuje opis `"12345"`
+- **Po co:** świadomie ustawić, jak ściśle API czyta JSON (nieznane pola, wielkość liter, zamiana typów prostych) i jakie błędy dostaje wtedy klient; różnice Jackson 2 → 3 w Spring Boot 4
+- **Od czego zacząć:** dokumentacja Spring Boot, „JSON” → „Jackson” (właściwości `spring.jackson.*`); dokumentacja Jacksona, `DeserializationFeature`
 - **Status:** do zgłębienia
 
 ### Thymeleaf i wzorzec Post/Redirect/Get
