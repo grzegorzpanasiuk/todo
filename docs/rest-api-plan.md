@@ -93,6 +93,12 @@ Każdy etap to osobna gałąź od `main` i osobny PR.
    - **Za krótki lub za długi opis (po `trim`)**: błędy `TOO_SHORT` / `TOO_LONG` z serwisu, odpowiedź `400`. Kontroler nie powtarza reguł, tylko zamienia wynik serwisu na status. Bean Validation (`@NotBlank`) świadomie pominięte (Tematy na później).
    - **Format odpowiedzi `400`**: `{"status": 400, "errors": [{"field": "description", "code": "BLANK"}, ...]}` (rekordy `ErrorResponse` i `ValidationError`). `timestamp` usunięty po review: nie miał odbiorcy (klient zna czas odpowiedzi, logi serwera mają własny), a `Instant.now()` utrudniał testy. Testy nie zakładają kolejności błędów (`containsInAnyOrder`). Kody z `DescriptionError` zamiast tekstów: komunikaty to prezentacja, zostają w konsoli. `field` przy każdym błędzie, bo kiedyś błędy mogą dotyczyć różnych pól. Rozważone i odrzucone: `ProblemDetail` (RFC 9457) i domyślny format Spring Boot z `message`. Błędy samego Springa (np. niepoprawny JSON) zostają w domyślnym formacie Boot (`timestamp`, `status`, `error`, `path`).
 4. **Endpointy zmieniające zadanie (oznaczanie, kategoria): najpierw luka wątkowa w `Task`.** `findById` zwraca obiekt `Task` z listy, a `TaskService.markAsDone` i `assignCategory` zmieniają go poza repozytorium, więc poza blokadą. Dwa równoległe żądania mogą wtedy np. oba dostać `MARKED`. Dopóki zmiany przychodzą tylko z konsoli (osobny tryb, jeden wątek), nie szkodzi. Możliwe rozwiązanie: niezmienny `Task` i zapis nowej wersji przez repozytorium.
+5. **`DELETE /tasks/{id}`: zrobione** (gałąź `delete-task-endpoint`). Korzysta z istniejącego `TaskService.delete`, więc zmienia się tylko `web`; nie zmienia `Task`, więc nie dotyczy go luka z punktu 4. Decyzje:
+   - **`204 No Content` bez treści** po usunięciu, **`404 Not Found` bez treści**, gdy zadania nie ma. `ErrorResponse` opisuje błędy pól JSON-a, a tu nie ma ani pola, ani JSON-a.
+   - **Drugie `DELETE` tego samego id daje `404`.** `DELETE` jest idempotentne co do stanu serwera, a status może się różnić; `404` mówi klientowi prawdę.
+   - `DELETE /tasks/abc` daje `400` od Springa (nie da się zamienić na `int`), bez naszego kodu.
+   - Javadoc `TaskService.delete` opisuje wynik (`false` = nie ma zadania), bo kontroler zamienia go na `404`.
+   - Następny kandydat: `GET /tasks/{id}` i nagłówek `Location` w odpowiedzi `POST`.
 
 ## Tematy na później (kandydaci do `docs/learning-backlog.md`)
 

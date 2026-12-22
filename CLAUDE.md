@@ -41,7 +41,7 @@ Korzeń:
 
 `web` (REST API):
 
-- `TaskController` (`@RestController`): drugi interfejs, REST API. `GET /tasks` zwraca listę zadań jako JSON. `POST /tasks` przyjmuje `AddTaskRequest` (`{"description": "..."}`; konstruktor kompaktowy rekordu przycina opis, a brak opisu zamienia na `""`) i zwraca `201` z dodanym zadaniem albo `400` z `ErrorResponse` (`status`, `errors`: lista `ValidationError` z polami `field` i `code`). Zamienia `Task` na `TaskResponse` (rekord opisujący kształt JSON-a, brak kategorii → `null`) w prywatnej metodzie `toResponse`, a błędy serwisu na `ErrorResponse` w `toErrorResponse`. Rozmawia tylko z `TaskService`.
+- `TaskController` (`@RestController`): drugi interfejs, REST API. `GET /tasks` zwraca listę zadań jako JSON. `POST /tasks` przyjmuje `AddTaskRequest` (`{"description": "..."}`; konstruktor kompaktowy rekordu przycina opis, a brak opisu zamienia na `""`) i zwraca `201` z dodanym zadaniem albo `400` z `ErrorResponse` (`status`, `errors`: lista `ValidationError` z polami `field` i `code`). `DELETE /tasks/{id}` zwraca `204` bez treści albo `404`, gdy zadania nie ma (wynik `TaskService.delete`). Zamienia `Task` na `TaskResponse` (rekord opisujący kształt JSON-a, brak kategorii → `null`) w prywatnej metodzie `toResponse`, a błędy serwisu na `ErrorResponse` w `toErrorResponse`. Rozmawia tylko z `TaskService`.
 
 `console` (profil `console`):
 
@@ -74,6 +74,7 @@ mvn spring-boot:run                          # uruchamia REST API (tryb domyśln
 mvn spring-boot:run -Dspring-boot.run.profiles=console  # uruchamia konsolę (bez serwera WWW); kończy się po EXIT
 curl -i localhost:8080/tasks                 # REST API: lista zadań (gdy działa tryb domyślny)
 curl -i -X POST localhost:8080/tasks -H 'Content-Type: application/json' -d '{"description": "Learn Java"}'  # REST API: dodanie zadania
+curl -i -X DELETE localhost:8080/tasks/1     # REST API: usunięcie zadania
 mvn package                                  # buduje target/todo-1.0-SNAPSHOT.jar (wykonywalny jar Spring Boot z bibliotekami)
 java -jar target/todo-1.0-SNAPSHOT.jar       # uruchamia REST API z jara (po mvn package)
 java -jar target/todo-1.0-SNAPSHOT.jar --spring.profiles.active=console  # uruchamia konsolę z jara
