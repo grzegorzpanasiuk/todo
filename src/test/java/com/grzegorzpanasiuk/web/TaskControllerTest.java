@@ -17,8 +17,7 @@ import java.util.Map;
 
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.nullValue;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -131,6 +130,26 @@ class TaskControllerTest {
                 .andExpect(jsonPath("$.errors", containsInAnyOrder(
                         Map.of("field", "description", "code", "BLANK"),
                         Map.of("field", "description", "code", "TOO_SHORT"))));
+    }
+
+    @Test
+    void deleteTask_existingTask_returnsNoContentAndRemovesTask() throws Exception {
+        int id = addTask("Learn Java");
+
+        mockMvc.perform(delete("/tasks/{id}", id))
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
+
+        mockMvc.perform(get("/tasks"))
+                .andExpect(content().string("[]"));
+    }
+
+    @Test
+    void deleteTask_nonExistentTask_returnsNotFound() throws Exception {
+        int id = addTask("Learn Java");
+
+        mockMvc.perform(delete("/tasks/{id}", id + 1))
+                .andExpect(status().isNotFound());
     }
 
     private int addTask(String description) throws Exception {

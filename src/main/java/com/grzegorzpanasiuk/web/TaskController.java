@@ -6,7 +6,9 @@ import com.grzegorzpanasiuk.core.TaskService;
 import io.vavr.control.Either;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -40,6 +42,14 @@ class TaskController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(toResponse(result.get()));
+    }
+
+    @DeleteMapping("/tasks/{id}")
+    ResponseEntity<Void> deleteTask(@PathVariable int id) {
+        if (taskService.delete(id)) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.notFound().build();
     }
 
     private static TaskResponse toResponse(Task task) {
