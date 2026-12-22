@@ -13,6 +13,9 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.convention.TestBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.Map;
+
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -105,11 +108,9 @@ class TaskControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.timestamp").isString())
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.errors.length()").value(2))
-                .andExpect(jsonPath("$.errors[0].field").value("description"))
-                .andExpect(jsonPath("$.errors[0].code").value("BLANK"))
-                .andExpect(jsonPath("$.errors[1].field").value("description"))
-                .andExpect(jsonPath("$.errors[1].code").value("TOO_SHORT"));
+                .andExpect(jsonPath("$.errors", containsInAnyOrder(
+                        Map.of("field", "description", "code", "BLANK"),
+                        Map.of("field", "description", "code", "TOO_SHORT"))));
     }
 
     @Test
@@ -128,9 +129,9 @@ class TaskControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.length()").value(2))
-                .andExpect(jsonPath("$.errors[0].code").value("BLANK"))
-                .andExpect(jsonPath("$.errors[1].code").value("TOO_SHORT"));
+                .andExpect(jsonPath("$.errors", containsInAnyOrder(
+                        Map.of("field", "description", "code", "BLANK"),
+                        Map.of("field", "description", "code", "TOO_SHORT"))));
     }
 
     private int addTask(String description) throws Exception {
