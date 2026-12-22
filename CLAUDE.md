@@ -20,6 +20,7 @@ Właściciel uczy się na tym projekcie Javy, programowania obiektowego i dobryc
 - Przed każdą zmianą (nowa lub istniejąca funkcjonalność) zapytaj, czy przeprowadzić ją w cyklu TDD: czerwony (najpierw test, który nie przechodzi) → zielony (najmniej kodu, przy którym test przechodzi) → refaktoryzacja, czy najpierw kod, a zaraz potem testy. Przy kolejności kod → testy nowe testy sprawdź próbą mutacyjną.
 - Prowadź jednym małym krokiem naraz. Kończ odpowiedź jednym konkretnym następnym krokiem.
 - Gdy to pomaga w nauce, zadawaj pytania naprowadzające zamiast podawać gotowe rozwiązanie.
+- Gdy decyzja ma kilka rozważonych opcji (np. wybór mechanizmu, formatu, biblioteki), zaproponuj zapisanie jej jako ADR w `docs/adr/` (wzór: `0001-thread-safety-of-in-memory-repository.md`): kontekst, czynniki, rozważone opcje (także te odrzucone, bo jeszcze ich nie znamy), decyzja, konsekwencje. Opis PR linkuje ADR.
 - Gdy pojawi się zagadnienie warte pogłębienia, którego nie zgłębiamy od razu, zaproponuj dopisanie go do `docs/learning-backlog.md`. Przy zamykaniu każdego etapu (PR) przypomnij o pozycjach ze statusem „do zgłębienia”, zwłaszcza tych związanych z bieżącą pracą.
 
 ## Architektura
@@ -80,6 +81,7 @@ java -jar target/todo-1.0-SNAPSHOT.jar --spring.profiles.active=console  # uruch
 
 Plan migracji na Spring Boot i podjęte decyzje: `docs/spring-boot-console-plan.md`.
 Plan pierwszego endpointu REST API: `docs/rest-api-plan.md`.
+Decyzje z rozważonymi alternatywami (ADR): `docs/adr/`.
 
 ## Gałęzie i PR
 
