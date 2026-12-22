@@ -6,7 +6,7 @@ import java.util.Optional;
 public interface TaskRepository {
     List<Task> findAll();
 
-    int add(String description);
+    Task add(String description);
 
     /**
      * Removes the task with the given id.

@@ -1,7 +1,6 @@
 package com.grzegorzpanasiuk.core;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,25 +16,25 @@ public class InMemoryTaskRepository implements TaskRepository {
     }
 
     @Override
-    public List<Task> findAll() {
-        return Collections.unmodifiableList(tasks);
+    public synchronized List<Task> findAll() {
+        return List.copyOf(tasks);
     }
 
     @Override
-    public int add(String description) {
+    public synchronized Task add(String description) {
         Task newTask = new Task(nextId, description);
         tasks.add(newTask);
         nextId++;
-        return newTask.getId();
+        return newTask;
     }
 
     @Override
-    public boolean deleteById(int id) {
+    public synchronized boolean deleteById(int id) {
         return tasks.removeIf(task -> task.getId() == id);
     }
 
     @Override
-    public Optional<Task> findById(int id) {
+    public synchronized Optional<Task> findById(int id) {
         return tasks
                 .stream()
                 .filter(task -> task.getId() == id)
